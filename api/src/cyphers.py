@@ -2,10 +2,11 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from crypto import decrypt, encrypt
 from database import get_cyphers_collection
+from limiter import limiter
 from models import Cypher, CypherExpiration, CypherReveal, CypherWrite
 from security import require_api_key
 
@@ -47,14 +48,19 @@ def _pop_cypher(token: str) -> dict | None:
 
 
 @router.post("", response_model=Cypher, status_code=201)
-def store_cypher(payload: CypherWrite) -> dict:
+@limiter.limit("10/minute")
+def store_cypher(request: Request, response: Response, payload: CypherWrite) -> dict:
+    # slowapi's header injection needs a concrete Response to attach
+    # X-RateLimit-*/Retry-After to, since this returns a plain dict — the
+    # decorator only checks kwargs for `response`, hence the parameter name.
     expiration = _compute_expiration(payload.expiration_time)
     token = _create_cypher(payload.cypher, expiration)
     return {"token": token, "expiration": expiration}
 
 
 @router.get("/{token}", response_model=CypherReveal)
-def retrieve_cypher(token: str) -> dict:
+@limiter.limit("20/minute")
+def retrieve_cypher(request: Request, response: Response, token: str) -> dict:
     doc = _pop_cypher(token)
     if doc is None:
         raise HTTPException(status_code=404, detail="Secret not found.")
