@@ -39,18 +39,26 @@
    Any uncovered margin falls back to --bg, which matches the image's own
    edge color exactly, so there's no visible seam.
 
-   min(240vw, 1450px), not a plain vw value: .card is capped at
-   max-width: 600px, so it's already a constant size for any viewport
+   min(max(240vw, 150vh), 1450px), not a plain vw value: .card is capped
+   at max-width: 600px, so it's already a constant size for any viewport
    above ~600px wide — virtually all non-mobile use. A pure-vw glow keeps
    growing past that point while the card doesn't, so their size ratio
    drifts across the whole desktop range, not just at extremes. Capping
    the glow at the same ~600px breakpoint (1450px / 240% ≈ 600px) keeps it
-   locked to a fixed ratio with the card for any typical viewport, and
-   only lets both shrink together, proportionally, on narrow/mobile
-   widths. */
+   locked to a fixed ratio with the card for any typical desktop viewport,
+   and only lets both shrink together, proportionally, on narrow/mobile
+   widths.
+
+   The 150vh term (before the 1450px cap) is there for portrait mobile
+   specifically: width alone sized the image correctly for the card's own
+   width, but on a tall/narrow screen that image wasn't nearly tall enough
+   (fixed aspect ratio) to reach the top/bottom of the viewport, leaving
+   the glow visible on the sides but missing above/below the card. Taking
+   whichever of the vw/vh terms is larger ensures the image is sized off
+   the viewport's dominant dimension either way. */
 body {
   margin: 0;
-  background: url('/glow.webp') center / min(240vw, 1450px) auto no-repeat fixed, var(--bg);
+  background: url('/glow.webp') center / min(max(240vw, 150vh), 1450px) auto no-repeat fixed, var(--bg);
   color: var(--text);
   overflow-x: hidden;
 }
