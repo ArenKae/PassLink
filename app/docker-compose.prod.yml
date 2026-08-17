@@ -1,6 +1,7 @@
-# Production: static frontend served by nginx, running continuously — same
-# model as api/docker-compose.prod.yml. No Mongo network: the frontend only
-# ever talks to the API over HTTPS via the public domain, never directly.
+# Production: static frontend served by nginx.
+
+name: passlink
+
 services:
   app:
     build:

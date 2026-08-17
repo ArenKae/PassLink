@@ -1,4 +1,7 @@
 # Local dev: Mongo only.
+
+name: passlink
+
 services:
   mongo:
     image: mongo:8.0

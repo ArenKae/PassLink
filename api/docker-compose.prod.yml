@@ -1,5 +1,8 @@
 # Production: API only. MongoDB is a shared instance owned outside this repo,
 # reachable over the external `passlink-db` network (must already exist).
+
+name: passlink
+
 services:
   api:
     build: .
