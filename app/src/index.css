@@ -173,7 +173,7 @@ h1 {
 }
 
 .char-count {
-  margin: -6px 0 0;
+  margin: -6px 0 16px;
   font-size: 12px;
   color: var(--text-muted);
   text-align: right;
