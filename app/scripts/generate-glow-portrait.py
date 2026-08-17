@@ -4,10 +4,13 @@ from scipy.ndimage import gaussian_filter
 
 # Portrait needs its own canvas/shape, not just a different background-size
 # for glow.webp. The measured-card-ratio version (342x527 -> 0.649,
-# +20px/side) still read as too tall — flattened further per direct
-# feedback, past the card's own ratio, toward the desktop shape's own
-# proportions (450x375, ratio 0.83) rather than the card's.
-shape_w, shape_h = 400, 340
+# +20px/side) was flattened per feedback at the time (toward desktop's
+# own 0.83 shape ratio), then bumped taller twice more once it turned out
+# that comparison had been made against the short crypto-unsupported
+# error card, not the real (taller) create-form card. Landed back close
+# to the originally *measured* 0.649 card ratio after all — confirmed
+# directly ("la carte principale est vraiment plus haute que large").
+shape_w, shape_h = 400, 616
 
 BG = np.array([0x0d, 0x0d, 0x10], dtype=np.float64)
 VIOLET = np.array([0xa8, 0x55, 0xf7], dtype=np.float64)
@@ -22,7 +25,7 @@ cx, cy = W / 2, H / 2
 # Same shift-to-width proportion as desktop's lean (~14.7%), not
 # desktop's raw 10deg angle — reusing the raw angle on a taller shape is
 # what turned into an aggressive diagonal streak in an earlier version.
-skew_deg = 9.81
+skew_deg = 5.45
 skew = np.tan(np.radians(skew_deg))
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
