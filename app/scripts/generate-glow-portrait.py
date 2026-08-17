@@ -10,7 +10,7 @@ from scipy.ndimage import gaussian_filter
 # error card, not the real (taller) create-form card. Landed back close
 # to the originally *measured* 0.649 card ratio after all — confirmed
 # directly ("la carte principale est vraiment plus haute que large").
-shape_w, shape_h = 400, 616
+shape_w, shape_h = 400, 647
 
 BG = np.array([0x0d, 0x0d, 0x10], dtype=np.float64)
 VIOLET = np.array([0xa8, 0x55, 0xf7], dtype=np.float64)
