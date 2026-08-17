@@ -1,24 +1,36 @@
 default:
     just --list
 
-[group('web')]
+[group('web : dev')]
 install:
     npm install
 
 # Positional, not NAME=value like make. HOST defaults to 0.0.0.0 so the dev
 # server is reachable from the host machine when this runs inside a VM.
-[group('web')]
+[group('web : dev')]
 dev HOST="0.0.0.0":
     npm run dev -- --host {{HOST}}
 
-[group('web')]
+[group('web : dev')]
 build:
     npm run build
 
-[group('web')]
+[group('web : dev')]
 preview:
     npm run preview
 
-[group('web')]
+[group('web : dev')]
 clean:
     rm -rf node_modules dist
+
+# ---------------------------------------------
+# --- web : prod (docker-compose.prod.yml) ---
+# ---------------------------------------------
+
+[group('web : prod')]
+prod-deploy:
+    docker compose -f docker-compose.prod.yml up -d --build
+
+[group('web : prod')]
+prod-down:
+    docker compose -f docker-compose.prod.yml down

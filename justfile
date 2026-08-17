@@ -4,29 +4,51 @@
 default:
     just --list
 
-# ---------------------------
-# --- app (Vite + React) ---
-# ---------------------------
+# ---------------------------------------
+# --- all (both services, prod) ---
+# ---------------------------------------
 
-[group('web')]
+[group('all')]
+deploy-all: deploy-api deploy-web
+
+[group('all')]
+down-all: down-api down-web
+
+# --------------------------------------
+# --- web : dev (Vite dev server) ---
+# --------------------------------------
+
+[group('web : dev')]
 install-web:
     just --justfile app/justfile --working-directory app install
 
-[group('web')]
+[group('web : dev')]
 run-web HOST="0.0.0.0":
     just --justfile app/justfile --working-directory app dev {{HOST}}
 
-[group('web')]
+[group('web : dev')]
 build-web:
     just --justfile app/justfile --working-directory app build
 
-[group('web')]
+[group('web : dev')]
 preview-web:
     just --justfile app/justfile --working-directory app preview
 
-[group('web')]
+[group('web : dev')]
 clean-web:
     just --justfile app/justfile --working-directory app clean
+
+# ---------------------------------------------
+# --- web : prod (docker-compose.prod.yml) ---
+# ---------------------------------------------
+
+[group('web : prod')]
+deploy-web:
+    just --justfile app/justfile --working-directory app prod-deploy
+
+[group('web : prod')]
+down-web:
+    just --justfile app/justfile --working-directory app prod-down
 
 # -------------------------------------------------------------------------
 # --- api : dev (docker-compose.yml, local Mongo + uvicorn with reload) ---

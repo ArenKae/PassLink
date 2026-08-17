@@ -1,0 +1,14 @@
+# Production: static frontend served by nginx, running continuously — same
+# model as api/docker-compose.prod.yml. No Mongo network: the frontend only
+# ever talks to the API over HTTPS via the public domain, never directly.
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_API_URL: ${VITE_API_URL}
+        VITE_API_KEY: ${VITE_API_KEY}
+    container_name: passlink-app
+    ports:
+      - "127.0.0.1:8003:80"
+    restart: unless-stopped
