@@ -6,6 +6,7 @@ services:
     container_name: passlink-api
     environment:
       API_KEY: ${API_KEY}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       MONGO_URI: ${MONGO_URI}
       MONGO_DB_NAME: ${MONGO_DB_NAME}
       CORS_ORIGINS: ${CORS_ORIGINS}
