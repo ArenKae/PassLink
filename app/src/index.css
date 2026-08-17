@@ -61,17 +61,17 @@ body {
   overflow-x: hidden;
 }
 
-/* Portrait: sized off viewport height instead of width. The glow's own
-   bright region (the part not already faded to background) is a fixed
-   ~52% of the image's height — at the width-driven size above, that
-   bright region comes out almost exactly the same height as the card
-   itself on a narrow/tall screen, so the card eclipses nearly all of the
-   visible glow and only faint tails show above/below. 220vh, uncapped,
-   gives the bright region real headroom to clear the card instead of
-   just barely covering it. */
+/* Portrait: a dedicated image (not just a different size for the same
+   one), and sized off viewport width like desktop — not height.
+
+   Several earlier versions guessed at an aspect ratio analytically and
+   each overcorrected the last. This one flattens further per direct
+   feedback (0.83 ratio, matching desktop's own shape) — sized to card
+   width + modest peek. */
 @media (orientation: portrait) {
   body {
-    background-size: 220vh auto;
+    background-image: url('/glow-portrait.webp');
+    background-size: 152vw auto;
   }
 }
 
