@@ -12,12 +12,47 @@
   --accent-from: #4f46e5;
   --accent-to: #8b5cf6;
   --error: #f87171;
+
+  /* Deliberately more separated than --accent-from/--accent-to: those two
+     read as near-identical "purple" once blurred at any real opacity.
+     This pair is for the ambient background glow only, where the two
+     sides need to stay visually distinct. */
+  --glow-violet: #a855f7;
+  --glow-blue: #3b82f6;
 }
 
+/* Background glow: a pre-rendered, pre-dithered WebP (see
+   scripts/generate-glow.py) instead of any live CSS/GPU rendering path.
+   Every live technique tried here — filter: blur(), layered
+   radial-gradient, a WebGL mesh-gradient shader, backdrop-filter — hit a
+   real rendering-pipeline artifact of its own (8-bit banding or blur
+   approximation aliasing). Baking it offline in float precision with
+   dither applied before the single quantization to 8-bit sidesteps all
+   of that; the image is static and purely decorative so there's no
+   runtime-rendering upside being given up.
+
+   Sized by width only (not `cover`): cover picks its scale from whichever
+   axis fits worse, and which axis that is flips depending on the
+   viewport's aspect ratio — that's what made the glow balloon
+   inconsistently between window shapes. A fixed vw width keeps the scale
+   tied to viewport width alone, so it's consistent regardless of aspect.
+   Any uncovered margin falls back to --bg, which matches the image's own
+   edge color exactly, so there's no visible seam.
+
+   min(240vw, 1450px), not a plain vw value: .card is capped at
+   max-width: 600px, so it's already a constant size for any viewport
+   above ~600px wide — virtually all non-mobile use. A pure-vw glow keeps
+   growing past that point while the card doesn't, so their size ratio
+   drifts across the whole desktop range, not just at extremes. Capping
+   the glow at the same ~600px breakpoint (1450px / 240% ≈ 600px) keeps it
+   locked to a fixed ratio with the card for any typical viewport, and
+   only lets both shrink together, proportionally, on narrow/mobile
+   widths. */
 body {
   margin: 0;
-  background: var(--bg);
+  background: url('/glow.webp') center / min(240vw, 1450px) auto no-repeat fixed, var(--bg);
   color: var(--text);
+  overflow-x: hidden;
 }
 
 #root {
@@ -37,9 +72,16 @@ body {
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 40px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   text-align: center;
   box-sizing: border-box;
+  /* Faint rim that hugs the card's own shape exactly (box-shadow always
+     inherits the element's border-radius) — just enough to blend the wide
+     wash into the card's edge instead of a visible seam. Kept subtle on
+     purpose: the wash above carries the actual glow now, this is only the
+     stitch between the two. */
+  box-shadow:
+    -10px 0 24px -10px color-mix(in srgb, var(--glow-violet) 15%, transparent),
+    10px 0 24px -10px color-mix(in srgb, var(--glow-blue) 15%, transparent);
 }
 
 .logo {
