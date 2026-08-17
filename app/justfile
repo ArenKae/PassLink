@@ -1,0 +1,24 @@
+default:
+    just --list
+
+[group('web')]
+install:
+    npm install
+
+# Positional, not NAME=value like make. HOST defaults to 0.0.0.0 so the dev
+# server is reachable from the host machine when this runs inside a VM.
+[group('web')]
+dev HOST="0.0.0.0":
+    npm run dev -- --host {{HOST}}
+
+[group('web')]
+build:
+    npm run build
+
+[group('web')]
+preview:
+    npm run preview
+
+[group('web')]
+clean:
+    rm -rf node_modules dist

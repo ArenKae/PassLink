@@ -1,8 +1,32 @@
-# Root justfile: thin dispatcher to api/'s justfile. Recipes suffixed -api
-# to avoid collisions once a frontend app is added.
+# Root justfile: thin dispatcher to api/'s and app/'s justfiles. Recipes
+# suffixed -api / -web to avoid collisions between the two sub-projects.
 
 default:
     just --list
+
+# ---------------------------
+# --- app (Vite + React) ---
+# ---------------------------
+
+[group('web')]
+install-web:
+    just --justfile app/justfile --working-directory app install
+
+[group('web')]
+run-web HOST="0.0.0.0":
+    just --justfile app/justfile --working-directory app dev {{HOST}}
+
+[group('web')]
+build-web:
+    just --justfile app/justfile --working-directory app build
+
+[group('web')]
+preview-web:
+    just --justfile app/justfile --working-directory app preview
+
+[group('web')]
+clean-web:
+    just --justfile app/justfile --working-directory app clean
 
 # -------------------------------------------------------------------------
 # --- api : dev (docker-compose.yml, local Mongo + uvicorn with reload) ---
