@@ -1,0 +1,120 @@
+import { useState } from 'react'
+import { storeCypher } from '../lib/api'
+import { copyToClipboard } from '../lib/clipboard'
+import MaskedTextarea from './MaskedTextarea'
+import MaskedInput from './MaskedInput'
+
+const MAX_LENGTH = 10000
+
+const EXPIRATION_OPTIONS = [
+  { value: '3m', label: '3 min' },
+  { value: '5m', label: '5 min' },
+  { value: '15m', label: '15 min' },
+  { value: '1h', label: '1 hour' },
+  { value: '3h', label: '3 hours' },
+  { value: '1d', label: '1 day' },
+  { value: '3d', label: '3 days' },
+  { value: '1w', label: '1 week' },
+]
+
+// Interpolates the brand gradient across the button ladder: shortest ≈
+// indigo end, longest ≈ violet end.
+function gradientStop(index, total) {
+  const from = [79, 70, 229] // #4f46e5
+  const to = [139, 92, 246] // #8b5cf6
+  const t = total === 1 ? 0 : index / (total - 1)
+  const rgb = from.map((c, i) => Math.round(c + (to[i] - c) * t))
+  return `rgb(${rgb.join(', ')})`
+}
+
+export default function CreateForm() {
+  const [cypher, setCypher] = useState('')
+  const [expirationTime, setExpirationTime] = useState('3m')
+  const [status, setStatus] = useState('idle') // idle | loading | error
+  const [error, setError] = useState(null)
+  const [link, setLink] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (!cypher.trim()) return
+    setStatus('loading')
+    setError(null)
+    try {
+      const result = await storeCypher(cypher, expirationTime)
+      setLink(`${window.location.origin}/#${result.token}`)
+      setStatus('idle')
+    } catch (err) {
+      setError(err.message)
+      setStatus('error')
+    }
+  }
+
+  async function handleCopy() {
+    if (await copyToClipboard(link)) {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
+  function handleReset() {
+    setCypher('')
+    setLink(null)
+    setError(null)
+    setStatus('idle')
+  }
+
+  if (link) {
+    return (
+      <div className="panel">
+        <p className="hint">Your link is ready — it works once.</p>
+        <div className="link-row">
+          <MaskedInput value={link} />
+          <button type="button" className="btn btn-secondary" onClick={handleCopy}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+        <button type="button" className="btn btn-ghost" onClick={handleReset}>
+          Create another
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <form className="panel" onSubmit={handleSubmit}>
+      <MaskedTextarea
+        placeholder="Paste or type your secret..."
+        value={cypher}
+        onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
+      />
+      <p className="char-count">
+        {MAX_LENGTH - cypher.length} characters left
+      </p>
+
+      <div className="expiration-grid">
+        {EXPIRATION_OPTIONS.map((option, index) => {
+          const color = gradientStop(index, EXPIRATION_OPTIONS.length)
+          const selected = expirationTime === option.value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              className={`expiration-btn${selected ? ' selected' : ''}`}
+              style={{ '--stop': color }}
+              onClick={() => setExpirationTime(option.value)}
+            >
+              {option.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {error && <p className="error-text">{error}</p>}
+
+      <button type="submit" className="btn btn-primary" disabled={!cypher.trim() || status === 'loading'}>
+        {status === 'loading' ? 'Creating…' : 'Create link'}
+      </button>
+    </form>
+  )
+}

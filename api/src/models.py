@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-CypherExpiration = Literal["1m", "3m", "5m", "15m", "1h", "3h", "1d", "3d", "1w"]
+CypherExpiration = Literal["3m", "5m", "15m", "1h", "3h", "1d", "3d", "1w"]
 
 
 class CypherWrite(BaseModel):

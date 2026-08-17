@@ -1,8 +1,19 @@
+import { useState } from 'react'
+import CreateForm from './components/CreateForm'
+import RevealSecret from './components/RevealSecret'
+
+function tokenFromHash() {
+  const hash = window.location.hash.slice(1)
+  return hash || null
+}
+
 function App() {
+  const [token] = useState(tokenFromHash)
+
   return (
-    <main>
+    <main className="card">
       <h1>PassLink</h1>
-      <p>Frontend scaffolding — coming soon.</p>
+      {token ? <RevealSecret token={token} /> : <CreateForm />}
     </main>
   )
 }

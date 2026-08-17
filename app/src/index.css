@@ -1,10 +1,23 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  --bg: #0d0d10;
+  --card-bg: #1a1a1f;
+  --card-border: rgba(255, 255, 255, 0.06);
+  --input-bg: #141418;
+  --input-border: rgba(255, 255, 255, 0.1);
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --accent-from: #4f46e5;
+  --accent-to: #8b5cf6;
+  --error: #f87171;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
 }
 
 #root {
@@ -13,5 +26,229 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
   text-align: center;
+  box-sizing: border-box;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.error-text {
+  margin: 0;
+  color: var(--error);
+  font-size: 14px;
+}
+
+.link-field {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.cypher-input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  padding: 16px;
+  box-sizing: border-box;
+  resize: none;
+  overflow-y: auto;
+  transition: height 0.15s ease;
+  scrollbar-width: none;
+}
+
+.cypher-input::-webkit-scrollbar {
+  display: none;
+}
+
+.cypher-scroll-thumb {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  width: 4px;
+  background: color-mix(in srgb, var(--accent-to) 70%, var(--input-bg));
+  border-radius: 999px;
+  pointer-events: none;
+  transition: background 0.15s ease;
+}
+
+.cypher-input:focus,
+.link-field:focus {
+  outline: none;
+  border-color: var(--accent-to);
+}
+
+.masked-field {
+  position: relative;
+  overflow: hidden;
+}
+
+.masked-field.masked-field-inline {
+  flex: 1;
+  min-width: 0;
+}
+
+.masked-field .cypher-input,
+.masked-field .link-field {
+  padding-right: 44px;
+}
+
+.masked-dots {
+  -webkit-text-security: disc;
+}
+
+.masked-blur {
+  filter: blur(6px);
+}
+
+.eye-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: none;
+  border: none;
+  padding: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.masked-field-inline .eye-btn {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.eye-btn:hover {
+  color: var(--text);
+}
+
+.char-count {
+  margin: -6px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.expiration-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.expiration-btn {
+  --stop: var(--accent-from);
+  background: color-mix(in srgb, var(--stop) 12%, var(--input-bg));
+  border: 1px solid color-mix(in srgb, var(--stop) 45%, transparent);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 0;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.expiration-btn:hover {
+  border-color: var(--stop);
+}
+
+.expiration-btn.selected {
+  background: color-mix(in srgb, var(--stop) 30%, var(--input-bg));
+  border-color: var(--stop);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stop) 25%, transparent);
+}
+
+.link-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  border: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: filter 0.15s, opacity 0.15s;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-to);
+}
+
+.btn-ghost {
+  background: none;
+  color: var(--text-muted);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
 }
