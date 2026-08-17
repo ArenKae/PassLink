@@ -11,6 +11,7 @@ venv/
 
 # Reference material
 Templates/
+todo.md
 
 # Node.js / Vite
 node_modules/
