@@ -153,19 +153,15 @@ h1 {
 
 .eye-btn {
   position: absolute;
-  top: 14px;
+  top: 50%;
   right: 14px;
+  transform: translateY(-50%);
   background: none;
   border: none;
   padding: 4px;
   color: var(--text-muted);
   cursor: pointer;
   line-height: 0;
-}
-
-.masked-field-inline .eye-btn {
-  top: 50%;
-  transform: translateY(-50%);
 }
 
 .eye-btn:hover {
