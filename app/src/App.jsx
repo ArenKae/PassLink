@@ -12,6 +12,7 @@ function App() {
 
   return (
     <main className="card">
+      <img className="logo" src="/favicon.png" alt="" width="64" height="64" />
       <h1>PassLink</h1>
       {token ? <RevealSecret token={token} /> : <CreateForm />}
     </main>
