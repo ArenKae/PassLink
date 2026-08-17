@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { retrieveCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
+import * as cryptoLib from '../lib/crypto'
 import MaskedTextarea from './MaskedTextarea'
 
-export default function RevealSecret({ token }) {
+export default function RevealSecret({ token, secretKey }) {
   const [status, setStatus] = useState('loading') // loading | revealed | error
   const [cypher, setCypher] = useState(null)
   const [copied, setCopied] = useState(false)
@@ -14,11 +15,22 @@ export default function RevealSecret({ token }) {
     // the secret server-side, so a second call would just see it as gone.
     if (fetched.current) return
     fetched.current = true
+    // Malformed/truncated link (e.g. the key half got stripped somewhere
+    // along the way) — fail immediately, no point burning the token on a
+    // fetch that can never be decrypted.
+    if (!token || !secretKey) {
+      setStatus('error')
+      return
+    }
     retrieveCypher(token)
-      .then((result) => {
-        setCypher(result.cypher)
+      .then((result) => cryptoLib.importKey(secretKey).then((key) => cryptoLib.decrypt(result.cypher, key)))
+      .then((plaintext) => {
+        setCypher(plaintext)
         setStatus('revealed')
       })
+      // Covers "not found", "expired", and a failed/tampered decryption
+      // (wrong or malformed key) under the same generic message — the
+      // secret is equally unrecoverable in every case.
       .catch(() => setStatus('error'))
     // Runs once for the token this view was mounted with — a link is only
     // ever meant to be revealed once anyway.

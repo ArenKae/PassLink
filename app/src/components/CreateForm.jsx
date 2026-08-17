@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { storeCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
+import * as cryptoLib from '../lib/crypto'
 import MaskedTextarea from './MaskedTextarea'
 import MaskedInput from './MaskedInput'
 
@@ -41,8 +42,11 @@ export default function CreateForm() {
     setStatus('loading')
     setError(null)
     try {
-      const result = await storeCypher(cypher, expirationTime)
-      setLink(`${window.location.origin}/#${result.token}`)
+      const key = await cryptoLib.generateKey()
+      const blob = await cryptoLib.encrypt(cypher, key)
+      const result = await storeCypher(blob, expirationTime)
+      const keyB64 = await cryptoLib.exportKey(key)
+      setLink(`${window.location.origin}/#${result.token}.${keyB64}`)
       setStatus('idle')
     } catch (err) {
       setError(err.message)
@@ -77,6 +81,16 @@ export default function CreateForm() {
         <button type="button" className="btn btn-ghost" onClick={handleReset}>
           Create another
         </button>
+      </div>
+    )
+  }
+
+  if (!cryptoLib.isSupported()) {
+    return (
+      <div className="panel">
+        <p className="error-text">
+          Encryption requires a secure connection (HTTPS, or localhost) — unavailable from this address.
+        </p>
       </div>
     )
   }
