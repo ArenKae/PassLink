@@ -71,7 +71,7 @@ body {
 @media (orientation: portrait) {
   body {
     background-image: url('/glow-portrait.webp');
-    background-size: 152vw auto;
+    background-size: 150vw auto;
   }
 }
 

@@ -22,10 +22,9 @@ MARGIN = 140
 W, H = shape_w + 2 * MARGIN, shape_h + 2 * MARGIN
 cx, cy = W / 2, H / 2
 
-# Same shift-to-width proportion as desktop's lean (~14.7%), not
-# desktop's raw 10deg angle — reusing the raw angle on a taller shape is
-# what turned into an aggressive diagonal streak in an earlier version.
-skew_deg = 5.45
+# No skew on portrait, unlike desktop's parallelogram lean — a tilt reads
+# poorly on a portrait screen (per direct feedback). Plain rectangle.
+skew_deg = 0.0
 skew = np.tan(np.radians(skew_deg))
 
 yy, xx = np.mgrid[0:H, 0:W].astype(np.float64)
