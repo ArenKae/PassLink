@@ -1,15 +1,22 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 
-// Pinned away from Vite's default 5173 so it doesn't collide with other
-// Vite projects on the same machine.
 const DEV_PORT = 41823
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    // Dev-only self-signed HTTPS: crypto.subtle (used for client-side
+    // encryption) requires a secure context, which covers HTTPS on any
+    // host but only covers plain HTTP for the literal hostname
+    // "localhost" — not a LAN IP. Without this, testing from a phone
+    // over the LAN serves the "encryption unavailable" fallback instead
+    // of the real create-link form. The cert is untrusted (self-signed),
+    // so the browser shows a warning to click through once per device.
+    basicSsl(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png'],
