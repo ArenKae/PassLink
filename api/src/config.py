@@ -1,0 +1,15 @@
+# API configuration, loaded from environment variables / .env.
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    api_key: str
+    encryption_key: str
+    mongo_uri: str = "mongodb://localhost:27017"
+    mongo_db_name: str = "passlink"
+    cors_origins: str = ""
+
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=False)
+
+
+settings = Settings()

@@ -1,0 +1,61 @@
+default:
+    just --list
+
+# --------------------------------
+# --- dev (docker-compose.yml) ---
+# --------------------------------
+
+[group('dev')]
+dev-install:
+    python3 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+# Self-healing: if Mongo's port was busy at container creation, Docker can
+# silently publish no port at all, and restarting it later never fixes that
+# (port bindings are fixed at creation). Detected via an empty port map,
+# healed with one --force-recreate, keeping the named volume.
+[group('dev')]
+dev-mongo-up:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    docker compose up -d mongo
+    container_id=$(docker compose ps -q mongo)
+    port_count=$(docker inspect -f '{{{{len .NetworkSettings.Ports}}' "$container_id")
+    if [ "$port_count" = "0" ]; then
+        echo "Mongo container has no port published — recreating..." >&2
+        docker compose up -d --force-recreate mongo
+    fi
+
+[group('dev')]
+dev-up: dev-mongo-up dev-run
+
+# Positional, not NAME=value like make — `just dev-run HOST=127.0.0.1` would
+# pass the literal string "HOST=127.0.0.1" as the value.
+[group('dev')]
+dev-run HOST="0.0.0.0":
+    .venv/bin/uvicorn main:app --reload --app-dir src --env-file .env --host {{HOST}}
+
+[group('dev')]
+dev-stop:
+    docker compose down
+
+# --------------------------------------------
+# --- production (docker-compose.prod.yml) ---
+# --------------------------------------------
+
+[group('production')]
+prod-deploy:
+    docker compose -f docker-compose.prod.yml up -d --build
+
+[group('production')]
+prod-down:
+    docker compose -f docker-compose.prod.yml down
+
+# Interactive mongosh, authenticated with the app's own scoped user — no
+# root, MongoDB is shared infra owned outside this repo.
+[group('production')]
+prod-mongosh:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    MONGO_URI=$(grep -oP '(?<=^MONGO_URI=).*' .env)
+    docker run --rm -it --network passlink-db mongo:8.0 mongosh "$MONGO_URI"
