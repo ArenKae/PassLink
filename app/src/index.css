@@ -25,7 +25,19 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--text);
-  overflow-x: hidden;
+  /* The glow is deliberately larger than .card and centered on it, so on
+     any real (non-fullscreen) browser window its top/bottom edges extend
+     past the viewport — an absolutely-positioned descendant still
+     contributes to the document's scrollable area unless something
+     clips it, which produced a page-level scrollbar purely from glow
+     that was already invisible past the fold. Not specific to any one
+     screen: this affected every state (create-form's own 948px-tall
+     glow overflows a typical ~816px browser window by ~66px, worse than
+     RevealSecret's 834px glow's ~9px). Safe to clip on both axes — every
+     panel's content (including MaskedTextarea, which caps its own growth
+     and scrolls internally past that) is designed to fit one viewport;
+     none of the app relies on real page-level scroll. */
+  overflow: hidden;
 }
 
 #root {
@@ -140,6 +152,38 @@ body {
   }
 }
 
+/* RevealSecret's card is much shorter than the other states (a hint line,
+   one field, one button — no title ladder, no QR panel), so the shared
+   fixed-aspect-ratio glow box towers well above the card itself. Since the
+   box is centered on the card and the source image's glow shape fills
+   most of the box's own height edge-to-edge (see generate-glow.py — it was
+   deliberately sized so the blur just reaches background at the true
+   image edge, not before), a card this much shorter leaves a real slice of
+   visibly-saturated glow floating above/below the card instead of mostly
+   behind it. Scoped to .card-wrap-reveal (set in App.jsx only for the
+   reveal flow) so create-form/link-ready/QR states — already tuned and
+   explicitly locked — are untouched.
+   scaleY alone doesn't fully close the gap without either over-squishing
+   the glow's own rounded shape (reads as flattened/oval rather than the
+   same family as the other states) or leaving a still-shorter card than
+   is reasonable — hence the paired .panel-reveal padding below, so the
+   fix is split between "grow the card a bit" and "compress the glow a
+   bit" rather than all on one knob. */
+.card-wrap-reveal .card-glow {
+  transform: translate(-50%, -50%) scaleY(0.88);
+}
+
+/* loading/error are even shorter still (a single hint line, no field, no
+   button — .panel-reveal-compact), so 0.88 alone still leaves them well
+   short of the create-form-reference overflow the squish above was tuned
+   for. :has() lets this key off the actual rendered panel content rather
+   than needing RevealSecret's internal status lifted up into App just to
+   pick a class on .card-wrap — scoped to .card-wrap-reveal so it still
+   can't reach the locked create-form/link-ready/QR states. */
+.card-wrap-reveal:has(.panel-reveal-compact) .card-glow {
+  transform: translate(-50%, -50%) scaleY(0.48) scaleX(0.91);
+}
+
 .card {
   position: relative;
   z-index: 1;
@@ -220,6 +264,21 @@ h1 {
 
 .panel-link-ready .copy-btn {
   margin-top: 40px;
+}
+
+/* RevealSecret's revealed state: grows the card moderately (not all the
+   way to panel-create-form/panel-link-ready's ~300px content height — that
+   read as too much empty space for a view with only a hint, one field,
+   and one button) via extra spacing between elements. Paired with the
+   .card-wrap-reveal glow squish above; splitting the fix across both
+   keeps either adjustment modest instead of pushing one to an extreme. */
+.panel-reveal {
+  padding-top: 16px;
+  gap: 24px;
+}
+
+.panel-reveal .copy-btn {
+  margin-top: 8px;
 }
 
 /* Mobile only — .action-row's two buttons don't fit side by side in a

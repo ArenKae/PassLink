@@ -17,7 +17,7 @@ function App() {
   const [reveal] = useState(parseHash)
 
   return (
-    <div className="card-wrap">
+    <div className={`card-wrap${reveal ? ' card-wrap-reveal' : ''}`}>
       <div className="card-glow" />
       <main className="card">
         <img className="logo" src="/favicon.png" alt="" width="64" height="64" />

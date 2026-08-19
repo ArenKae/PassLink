@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Copy, Check } from 'lucide-react'
 import { retrieveCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
@@ -46,7 +47,7 @@ export default function RevealSecret({ token, secretKey }) {
 
   if (status === 'loading') {
     return (
-      <div className="panel">
+      <div className="panel panel-reveal-compact">
         <p className="hint">Revealing secret…</p>
       </div>
     )
@@ -54,17 +55,18 @@ export default function RevealSecret({ token, secretKey }) {
 
   if (status === 'error') {
     return (
-      <div className="panel">
+      <div className="panel panel-reveal-compact">
         <p className="hint">This secret is gone — already viewed, expired, or never existed.</p>
       </div>
     )
   }
 
   return (
-    <div className="panel">
+    <div className="panel panel-reveal">
       <p className="hint">This link is now dead — the secret only existed for this one view.</p>
       <MaskedTextarea readOnly value={cypher} />
-      <button type="button" className="btn btn-secondary" onClick={handleCopy}>
+      <button type="button" className="btn btn-primary btn-icon copy-btn" onClick={handleCopy}>
+        {copied ? <Check size={18} /> : <Copy size={18} />}
         {copied ? 'Copied' : 'Copy'}
       </button>
     </div>
