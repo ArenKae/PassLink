@@ -25,21 +25,32 @@ body {
   margin: 0;
   background-color: var(--bg);
   color: var(--text);
-  /* The glow is deliberately larger than .card and centered on it, so on
-     any real (non-fullscreen) browser window its top/bottom edges extend
-     past the viewport — an absolutely-positioned descendant still
-     contributes to the document's scrollable area unless something
-     clips it, which produced a page-level scrollbar purely from glow
-     that was already invisible past the fold. Not specific to any one
-     screen: this affected every state (create-form's own 948px-tall
-     glow overflows a typical ~816px browser window by ~66px, worse than
-     RevealSecret's 834px glow's ~9px). Safe to clip on both axes — every
-     panel's content (including MaskedTextarea, which caps its own growth
-     and scrolls internally past that) is designed to fit one viewport;
-     none of the app relies on real page-level scroll. */
-  overflow: hidden;
+  /* Safety net only — #root below is what actually clips the glow's
+     phantom overflow now. Kept in case anything else ever pushes body
+     wider than the viewport. */
+  overflow-x: hidden;
 }
 
+/* The glow is deliberately larger than .card and centered on it, so on
+   any real (non-fullscreen) browser window its edges extend past the
+   viewport — an absolutely-positioned descendant still contributes to
+   the document's scrollable area unless something clips it, which
+   produced a page-level scrollbar purely from glow that was already
+   invisible past the fold. Not specific to any one screen: this affected
+   every state (create-form's own 948px-tall glow overflows a typical
+   ~816px browser window by ~66px).
+
+   Clipping this on html/body directly (tried first) also blocked the one
+   case where real page scroll IS needed — the QR-revealed state's card
+   can genuinely exceed a short viewport's height, and that must stay
+   scrollable. #root is the right boundary instead: min-height:100svh
+   means its box is *always at least* the full viewport, so overflow:
+   hidden here confines the glow to exactly the viewport in the common
+   case — but on content genuinely taller than 100svh, #root's own box
+   grows past the viewport to fit it (min-height is a floor, not a cap),
+   and since that growth is real in-flow content rather than glow
+   overflow, it still pushes html/body's natural height and scrolls
+   normally. */
 #root {
   min-height: 100svh;
   display: flex;
@@ -48,6 +59,7 @@ body {
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 /* Wraps .card and .card-glow as siblings, not parent/child — a negative
