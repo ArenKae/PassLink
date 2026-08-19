@@ -9,6 +9,15 @@ from scipy.ndimage import gaussian_filter
 # CSS background placed under the image, that residual reads as a hard
 # cutoff: a literal visible rectangle boundary at the image's own edge.
 # Width already had generous margin (255px) so didn't need widening.
+#
+# This is the desktop/tablet image specifically — cover-cropped into a
+# box anchored to .card (see index.css). A square variant was tried to
+# get symmetric crop behavior across the card's whole aspect-ratio range
+# (~0.65 mobile to ~1.2 desktop), but it made the desktop/tablet glow
+# both weaker overall and asymmetric in the *other* direction (strong
+# top/bottom, weak sides) — reverted; mobile gets its own separate image
+# instead (see generate-glow-portrait.py) rather than compromising this
+# one, which was already approved as-is.
 W, H = 960, 720
 
 BG = np.array([0x0d, 0x0d, 0x10], dtype=np.float64)

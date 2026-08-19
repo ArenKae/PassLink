@@ -17,11 +17,14 @@ function App() {
   const [reveal] = useState(parseHash)
 
   return (
-    <main className="card">
-      <img className="logo" src="/favicon.png" alt="" width="64" height="64" />
-      <h1>PassLink</h1>
-      {reveal ? <RevealSecret token={reveal.token} secretKey={reveal.key} /> : <CreateForm />}
-    </main>
+    <div className="card-wrap">
+      <div className="card-glow" />
+      <main className="card">
+        <img className="logo" src="/favicon.png" alt="" width="64" height="64" />
+        <h1>PassLink</h1>
+        {reveal ? <RevealSecret token={reveal.token} secretKey={reveal.key} /> : <CreateForm />}
+      </main>
+    </div>
   )
 }
 

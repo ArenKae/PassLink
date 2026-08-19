@@ -21,58 +21,11 @@
   --glow-blue: #3b82f6;
 }
 
-/* Background glow: a pre-rendered, pre-dithered WebP (see
-   scripts/generate-glow.py) instead of any live CSS/GPU rendering path.
-   Every live technique tried here — filter: blur(), layered
-   radial-gradient, a WebGL mesh-gradient shader, backdrop-filter — hit a
-   real rendering-pipeline artifact of its own (8-bit banding or blur
-   approximation aliasing). Baking it offline in float precision with
-   dither applied before the single quantization to 8-bit sidesteps all
-   of that; the image is static and purely decorative so there's no
-   runtime-rendering upside being given up.
-
-   Sized by width only (not `cover`): cover picks its scale from whichever
-   axis fits worse, and which axis that is flips depending on the
-   viewport's aspect ratio — that's what made the glow balloon
-   inconsistently between window shapes. A fixed vw width keeps the scale
-   tied to viewport width alone, so it's consistent regardless of aspect.
-   Any uncovered margin falls back to --bg, which matches the image's own
-   edge color exactly, so there's no visible seam.
-
-   min(240vw, 1450px): .card is capped at max-width: 600px, so it's
-   already a constant size for any viewport above ~600px wide — virtually
-   all non-mobile use. A pure-vw glow keeps growing past that point while
-   the card doesn't, so their size ratio drifts across the whole desktop
-   range. Capping at the same ~600px breakpoint (1450px / 240% ≈ 600px)
-   keeps it locked to a fixed ratio with the card for any typical desktop
-   viewport.
-
-   Portrait gets a completely separate formula below (not folded into one
-   max() expression) on purpose: max(vw-term, vh-term) can't tell "tall
-   viewport" apart from "portrait viewport" — it only compares magnitudes,
-   and a merely-tall desktop window (plenty of height in absolute px, but
-   still landscape) made the vh term win there too, ballooning the glow
-   on ordinary wide screens. A media query keys off actual orientation
-   instead of magnitude. */
 body {
   margin: 0;
-  background: url('/glow.webp') center / min(240vw, 1450px) auto no-repeat fixed, var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   overflow-x: hidden;
-}
-
-/* Portrait: a dedicated image (not just a different size for the same
-   one), and sized off viewport width like desktop — not height.
-
-   Several earlier versions guessed at an aspect ratio analytically and
-   each overcorrected the last. This one flattens further per direct
-   feedback (0.83 ratio, matching desktop's own shape) — sized to card
-   width + modest peek. */
-@media (orientation: portrait) {
-  body {
-    background-image: url('/glow-portrait.webp');
-    background-size: 149vw auto;
-  }
 }
 
 #root {
@@ -85,23 +38,87 @@ body {
   box-sizing: border-box;
 }
 
-.card {
+/* Wraps .card and .card-glow as siblings, not parent/child — a negative
+   z-index on a *child* still paints after that child's own parent's
+   background (stacking-context root paints first, then its negative-
+   z-index descendants), so nesting the glow as .card::before painted it
+   ON TOP of .card's own opaque background instead of behind it. Made
+   this the shared positioning root instead: same width as .card (100%
+   up to the 600px cap) and, since .card is normal in-flow content here,
+   the same height too — so .card-glow's `inset` below aligns exactly to
+   .card's real edges despite being a sibling, not a descendant. */
+.card-wrap {
+  position: relative;
   width: 100%;
   max-width: 600px;
+}
+
+/* Background glow, anchored directly to the card via CSS layout instead
+   of approximated with vw/vh formulas against the viewport. Previously
+   the glow was sized off guesses at where the card probably was relative
+   to the viewport — different at every aspect ratio, needing a separate
+   hand-tuned formula (and separate image) per breakpoint, and tablet
+   fell in the gap between the desktop and portrait ones. Anchoring to
+   the card's actual rendered box with `inset` tracks it automatically at
+   any size, no per-breakpoint tuning.
+
+   Still the same pre-rendered, pre-dithered WebP (see
+   scripts/generate-glow.py) — every *live* rendering technique tried
+   here (filter: blur(), layered radial-gradient, a WebGL mesh-gradient
+   shader, backdrop-filter) hit a real rendering-pipeline artifact of its
+   own (8-bit banding or blur approximation aliasing); baking it offline
+   in float precision with dither applied before the single quantization
+   to 8-bit sidesteps all of that. Only what's changing here is how the
+   image is placed, not how it's rendered.
+
+   `cover` here (unlike the earlier viewport-covering attempt) fits within
+   a box anchored to the card, whose own aspect ratio only ranges ~0.65
+   (mobile) to ~1.2 (desktop) — nowhere near as extreme as the full
+   viewport's range, so cropping stays modest.
+
+   This image/inset is for desktop and tablet specifically, not mobile —
+   a square, breakpoint-agnostic version of this image was tried so one
+   asset could cover the whole range, but it couldn't satisfy desktop's
+   wide card and mobile's narrow one at once without compromising one or
+   the other (confirmed: it read weaker on desktop/tablet and asymmetric
+   in a new way). Mobile gets its own image and inset below instead,
+   keeping this one exactly as already approved. */
+.card-glow {
+  position: absolute;
+  inset: -160px;
+  z-index: 0;
+  border-radius: 16px;
+  background: url('/glow.webp') center / cover no-repeat;
+  pointer-events: none;
+}
+
+/* Mobile: its own image (see scripts/generate-glow-portrait.py), shaped
+   to the measured mobile card's own aspect ratio (~0.65) instead of
+   cover-cropping the desktop image's very different one (~1.2) — same
+   `inset`-anchored technique as desktop, just a smaller margin (mobile
+   cards are smaller overall) and a different asset.
+
+   `orientation: portrait` alone also matched tablet-in-portrait (e.g.
+   820px wide) — the mobile asset, sized for a ~342px card, doesn't fit a
+   ~600px tablet card at all. max-width added so this only fires for
+   phone-width viewports specifically, not just "taller than wide". */
+@media (orientation: portrait) and (max-width: 600px) {
+  .card-glow {
+    inset: -100px;
+    background-image: url('/glow-portrait.webp');
+  }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: 16px;
   padding: 40px;
   text-align: center;
   box-sizing: border-box;
-  /* Faint rim that hugs the card's own shape exactly (box-shadow always
-     inherits the element's border-radius) — just enough to blend the wide
-     wash into the card's edge instead of a visible seam. Kept subtle on
-     purpose: the wash above carries the actual glow now, this is only the
-     stitch between the two. */
-  box-shadow:
-    -10px 0 24px -10px color-mix(in srgb, var(--glow-violet) 15%, transparent),
-    10px 0 24px -10px color-mix(in srgb, var(--glow-blue) 15%, transparent);
 }
 
 .logo {
