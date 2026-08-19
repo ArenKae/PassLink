@@ -1,36 +1,36 @@
+# Justfile for the Vite/React frontend (app/). Dev recipes (Vite dev server)
+# and production recipes (docker-compose.prod.yml) are grouped separately
+# below; the root justfile exposes these with an -app suffix.
+
 default:
     just --list
 
-[group('web : dev')]
+# Install npm dependencies.
+[group('app : dev')]
 install:
     npm install
 
 # Positional, not NAME=value like make. HOST defaults to 0.0.0.0 so the dev
 # server is reachable from the host machine when this runs inside a VM.
-[group('web : dev')]
+[group('app : dev')]
 dev HOST="0.0.0.0":
     npm run dev -- --host {{HOST}}
 
-[group('web : dev')]
-build:
-    npm run build
-
-[group('web : dev')]
-preview:
-    npm run preview
-
-[group('web : dev')]
+# Remove node_modules and dist.
+[group('app : dev')]
 clean:
     rm -rf node_modules dist
 
 # ---------------------------------------------
-# --- web : prod (docker-compose.prod.yml) ---
+# --- app : prod (docker-compose.prod.yml) ---
 # ---------------------------------------------
 
-[group('web : prod')]
+# Build (if needed) and bring the app up in prod.
+[group('app : prod')]
 prod-deploy:
     docker compose -f docker-compose.prod.yml up -d --build
 
-[group('web : prod')]
+# Stop the app in prod.
+[group('app : prod')]
 prod-down:
     docker compose -f docker-compose.prod.yml down

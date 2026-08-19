@@ -1,3 +1,8 @@
+# Justfile for the FastAPI/MongoDB backend (api/). Dev recipes (local Mongo
+# + uvicorn with reload) and production recipes (docker-compose.prod.yml, on
+# the VPS) are grouped separately below; the root justfile exposes these
+# with an -api suffix.
+
 default:
     just --list
 
@@ -5,6 +10,7 @@ default:
 # --- dev (docker-compose.yml) ---
 # --------------------------------
 
+# Create the venv and install dependencies.
 [group('dev')]
 dev-install:
     python3 -m venv .venv
@@ -26,6 +32,7 @@ dev-mongo-up:
         docker compose up -d --force-recreate mongo
     fi
 
+# Wrapper: start Mongo, then the API, both in dev mode.
 [group('dev')]
 dev-up: dev-mongo-up dev-run
 
@@ -35,6 +42,7 @@ dev-up: dev-mongo-up dev-run
 dev-run HOST="0.0.0.0":
     .venv/bin/uvicorn main:app --reload --app-dir src --env-file .env --host {{HOST}}
 
+# Stop the dev stack.
 [group('dev')]
 dev-stop:
     docker compose down
@@ -43,10 +51,12 @@ dev-stop:
 # --- production (docker-compose.prod.yml) ---
 # --------------------------------------------
 
+# Build (if needed) and bring the full stack up.
 [group('production')]
 prod-deploy:
     docker compose -f docker-compose.prod.yml up -d --build
 
+# Stop the production stack.
 [group('production')]
 prod-down:
     docker compose -f docker-compose.prod.yml down
