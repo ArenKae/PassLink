@@ -402,6 +402,7 @@ h1 {
   color: var(--text-muted);
   cursor: pointer;
   line-height: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .eye-btn:hover {
@@ -434,6 +435,7 @@ h1 {
   padding: 8px 0;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .expiration-btn:hover {
@@ -471,6 +473,12 @@ h1 {
   padding: 12px 16px;
   cursor: pointer;
   transition: filter 0.15s, opacity 0.15s;
+  /* Android Chrome's default tap-highlight paints a plain rectangle
+     regardless of the element's own border-radius, flashing a square
+     overlay for the ~half-second between touchstart and the real
+     hover/selected style taking over — desktop's mouse :hover path never
+     hits this since the highlight is touch-only. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn:disabled {
