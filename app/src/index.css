@@ -292,11 +292,13 @@ h1 {
 
 .action-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .action-row .btn {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
 }
 
 .btn {

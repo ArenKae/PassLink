@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { QRCodeSVG } from 'qrcode.react'
-import { QrCode, RotateCcw } from 'lucide-react'
+import { QrCode as QrCodeIcon, RotateCcw } from 'lucide-react'
 import { storeCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
 import MaskedTextarea from './MaskedTextarea'
 import MaskedInput from './MaskedInput'
+import QrCode from './QrCode'
 
 const MAX_LENGTH = 10000
 
@@ -88,7 +88,7 @@ export default function CreateForm() {
             className="btn btn-secondary btn-icon"
             onClick={() => setShowQr((v) => !v)}
           >
-            <QrCode size={18} />
+            <QrCodeIcon size={18} />
             {showQr ? 'Hide QR code' : 'Show QR code'}
           </button>
           <button type="button" className="btn btn-secondary btn-icon" onClick={handleReset}>
@@ -99,19 +99,7 @@ export default function CreateForm() {
         {showQr && (
           <div className="qr-panel">
             <div className="qr-frame">
-              <QRCodeSVG
-                value={link}
-                size={200}
-                fgColor="#4f46e5"
-                level="H"
-                marginSize={2}
-                imageSettings={{
-                  src: '/favicon.png',
-                  height: 36,
-                  width: 36,
-                  excavate: true,
-                }}
-              />
+              <QrCode value={link} size={200} />
             </div>
           </div>
         )}
