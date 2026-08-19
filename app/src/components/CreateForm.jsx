@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { QrCode as QrCodeIcon, RotateCcw } from 'lucide-react'
+import { QrCode as QrCodeIcon, RotateCcw, Copy, Check } from 'lucide-react'
 import { storeCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
@@ -74,14 +74,22 @@ export default function CreateForm() {
 
   if (link) {
     return (
-      <div className="panel">
+      // Extra spacing only while the QR code is hidden: without it, this
+      // state renders noticeably shorter than the create form (it has far
+      // less content), so the card height — and the background glow tied
+      // to it — jumps around depending on which screen happens to be
+      // showing. Padding this state up to roughly the create form's own
+      // height keeps the card constant between those two, so only the
+      // QR-revealed state (which genuinely needs the room) is taller.
+      <div className={`panel${showQr ? '' : ' panel-link-ready'}`}>
         <p className="hint">Your link is ready — it works once.</p>
         <div className="link-row">
           <MaskedInput value={link} />
-          <button type="button" className="btn btn-secondary" onClick={handleCopy}>
-            {copied ? 'Copied' : 'Copy'}
-          </button>
         </div>
+        <button type="button" className="btn btn-primary btn-icon copy-btn" onClick={handleCopy}>
+          {copied ? <Check size={18} /> : <Copy size={18} />}
+          {copied ? 'Copied' : 'Copy link'}
+        </button>
         <div className="action-row">
           <button
             type="button"
@@ -118,7 +126,7 @@ export default function CreateForm() {
   }
 
   return (
-    <form className="panel" onSubmit={handleSubmit}>
+    <form className="panel panel-create-form" onSubmit={handleSubmit}>
       <MaskedTextarea
         placeholder="Paste or type your secret..."
         value={cypher}

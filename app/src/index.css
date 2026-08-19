@@ -53,14 +53,30 @@ body {
   max-width: 600px;
 }
 
-/* Background glow, anchored directly to the card via CSS layout instead
-   of approximated with vw/vh formulas against the viewport. Previously
-   the glow was sized off guesses at where the card probably was relative
-   to the viewport — different at every aspect ratio, needing a separate
-   hand-tuned formula (and separate image) per breakpoint, and tablet
-   fell in the gap between the desktop and portrait ones. Anchoring to
-   the card's actual rendered box with `inset` tracks it automatically at
-   any size, no per-breakpoint tuning.
+/* Background glow, sized at a FIXED aspect ratio — not tracking the
+   card's actual current height at all. .card's height varies a lot by
+   state (the create form vs. the short link-ready view vs. the
+   link-ready view with the QR code expanded) while its width never does
+   (100% up to the 600px cap, same in every state). An earlier version
+   used `inset` to track the card's real box on all four sides with
+   `background-size: cover` — cover always crops whichever axis is
+   looser relative to the image's own aspect ratio, and which axis that
+   was flipped depending on the state's height, so the visible glow
+   flipped between "left/right only" and "top/bottom only" as the card's
+   content changed, never the same shape twice.
+
+   920:948 is a fixed reference ratio, not derived from the image or any
+   one state automatically — it's the QR-revealed state's own card
+   (600x628, the tallest state, +160px margin each side) specifically
+   because that state's resulting crop (`cover` zooms in width-wise on a
+   box this square-ish relative to the 960x720 image) was picked as the
+   preferred look to standardize on. Using a fixed ratio means every
+   state now gets that exact same crop, rather than each state producing
+   its own crop from its own height — but the box still scales with the
+   card's actual rendered WIDTH (`calc(100% + 320px)`, not a hardcoded
+   pixel value), which is what makes tablet work automatically without
+   per-breakpoint tuning; only content-driven *height* changes are being
+   ignored here, not viewport-driven width changes.
 
    Still the same pre-rendered, pre-dithered WebP (see
    scripts/generate-glow.py) — every *live* rendering technique tried
@@ -68,44 +84,59 @@ body {
    shader, backdrop-filter) hit a real rendering-pipeline artifact of its
    own (8-bit banding or blur approximation aliasing); baking it offline
    in float precision with dither applied before the single quantization
-   to 8-bit sidesteps all of that. Only what's changing here is how the
-   image is placed, not how it's rendered.
+   to 8-bit sidesteps all of that. Only how the image is placed changed
+   here, not how it's rendered.
 
-   `cover` here (unlike the earlier viewport-covering attempt) fits within
-   a box anchored to the card, whose own aspect ratio only ranges ~0.65
-   (mobile) to ~1.2 (desktop) — nowhere near as extreme as the full
-   viewport's range, so cropping stays modest.
-
-   This image/inset is for desktop and tablet specifically, not mobile —
-   a square, breakpoint-agnostic version of this image was tried so one
-   asset could cover the whole range, but it couldn't satisfy desktop's
-   wide card and mobile's narrow one at once without compromising one or
-   the other (confirmed: it read weaker on desktop/tablet and asymmetric
-   in a new way). Mobile gets its own image and inset below instead,
-   keeping this one exactly as already approved. */
+   This image/sizing is for desktop and tablet specifically, not mobile —
+   mobile gets its own image and sizing below, same reasoning as before
+   (a single asset couldn't satisfy desktop's wide card and mobile's
+   narrow one at once). */
 .card-glow {
   position: absolute;
-  inset: -160px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% + 320px);
+  aspect-ratio: 920 / 948;
   z-index: 0;
   border-radius: 16px;
   background: url('/glow.webp') center / cover no-repeat;
   pointer-events: none;
 }
 
-/* Mobile: its own image (see scripts/generate-glow-portrait.py), shaped
-   to the measured mobile card's own aspect ratio (~0.65) instead of
-   cover-cropping the desktop image's very different one (~1.2) — same
-   `inset`-anchored technique as desktop, just a smaller margin (mobile
-   cards are smaller overall) and a different asset.
+/* Mobile: cropping glow.webp (desktop/tablet's image) into mobile's
+   tall/narrow box was tried first, for the same "identical source keeps
+   every size looking like one family" reasoning as tablet sharing
+   desktop's image — but it didn't hold here the way it did for tablet.
+   glow.webp's shape is a wide, skewed parallelogram; cover-cropping it
+   into a box this much taller than wide only ever shows an intense
+   vertical slice through the shape's saturated middle, never its actual
+   rounded-rect edges — no fixed aspect ratio for that box fixes it, the
+   shape's own proportions are simply wrong for a narrow card. That's
+   what read as "too intense on the sides, not enough top/bottom".
+
+   glow-mobile.webp (see scripts/generate-glow-mobile.py) is a dedicated
+   canvas instead, sized to mobile's own box aspect ratio directly (so no
+   cropping happens at all) — but it reuses every other parameter from
+   generate-glow.py exactly (same colors, same BLUR_SIGMA, same dithering
+   approach, same corner_radius proportion, only unskewed per direct
+   instruction), which is what keeps it in the same visual family without
+   needing to hand-match it by eye the way the earlier separate mobile
+   asset did.
+
+   Fixed reference ratio, same "lock to the QR-revealed state" logic as
+   desktop above. Measured mobile card at 390px viewport: QR-revealed is
+   342x737, +100px margin each side -> 542:937.
 
    `orientation: portrait` alone also matched tablet-in-portrait (e.g.
-   820px wide) — the mobile asset, sized for a ~342px card, doesn't fit a
-   ~600px tablet card at all. max-width added so this only fires for
+   820px wide) — sizing meant for a ~342px card doesn't fit a ~600px
+   tablet card at all. max-width added so this only fires for
    phone-width viewports specifically, not just "taller than wide". */
 @media (orientation: portrait) and (max-width: 600px) {
   .card-glow {
-    inset: -100px;
-    background-image: url('/glow-portrait.webp');
+    width: calc(100% + 280px);
+    aspect-ratio: 542 / 937;
+    background-image: url('/glow-mobile.webp');
   }
 }
 
@@ -142,6 +173,65 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Pads the link-ready (no QR) state up toward the create form's own
+   height — see the comment in CreateForm.jsx for why. Uneven spacing on
+   purpose (extra margin-top on .copy-btn, not a uniform gap): more room
+   between the link field and the actions below it, but the two
+   secondary buttons kept close under Copy specifically.
+
+   The actual guarantee that the two states match is the shared
+   min-height below (.panel-create-form and .panel-link-ready both set to
+   the exact same value), not this gap/margin tuning — that just gets the
+   natural content close. Measuring each state's natural height
+   separately and hardcoding two different numbers to match (an earlier
+   version of this fix) broke on a real browser: this dev environment's
+   headless Chrome and the user's own browser render system-ui/Segoe UI
+   with slightly different metrics, so the two independently-measured
+   heights didn't actually agree once real font rendering was involved.
+   Anchoring both states to one shared constant instead means the exact
+   pixel value never matters — they're structurally forced equal on any
+   platform, as long as neither state's natural content exceeds it. 300px
+   has real margin over the ~261px measured here, specifically so
+   plausible font-metric differences don't push either state past it. */
+.panel-create-form,
+.panel-link-ready {
+  min-height: 300px;
+  /* Splits the dead space between min-height and the natural content
+     size across both ends instead of dumping all of it at the bottom
+     (flex's default) or all of it at the top (`justify-content:
+     flex-end`, tried first — read as too much empty space right under
+     the title). padding-top claims a fixed share up front; whatever's
+     left over still lands at the bottom via normal flex-start flow.
+     border-box so that padding is absorbed *within* min-height instead
+     of adding to it — otherwise the total grows past the shared
+     min-height both states are anchored to, taller than intended.
+     Doesn't touch the panel's own height, just how the leftover space
+     within it is split, so this can't reintroduce the cross-browser
+     height mismatch the min-height above exists to prevent. */
+  box-sizing: border-box;
+  padding-top: 20px;
+}
+
+.panel-link-ready {
+  gap: 12px;
+}
+
+.panel-link-ready .copy-btn {
+  margin-top: 40px;
+}
+
+/* Mobile only — .action-row's two buttons don't fit side by side in a
+   narrow card's content width, so they wrap to two lines there, pushing
+   link-ready's natural height past the shared 300px min-height above and
+   out of sync with the create form again. Scoped to max-width so it
+   can't affect desktop/tablet at all. */
+@media (max-width: 600px) {
+  .panel-create-form,
+  .panel-link-ready {
+    min-height: 330px;
+  }
 }
 
 .hint {

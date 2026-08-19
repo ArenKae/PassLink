@@ -10,14 +10,21 @@ from scipy.ndimage import gaussian_filter
 # cutoff: a literal visible rectangle boundary at the image's own edge.
 # Width already had generous margin (255px) so didn't need widening.
 #
-# This is the desktop/tablet image specifically — cover-cropped into a
-# box anchored to .card (see index.css). A square variant was tried to
-# get symmetric crop behavior across the card's whole aspect-ratio range
-# (~0.65 mobile to ~1.2 desktop), but it made the desktop/tablet glow
-# both weaker overall and asymmetric in the *other* direction (strong
-# top/bottom, weak sides) — reverted; mobile gets its own separate image
-# instead (see generate-glow-portrait.py) rather than compromising this
-# one, which was already approved as-is.
+# This image is desktop/tablet specifically — cover-cropped into a
+# fixed-aspect-ratio box anchored to .card (see index.css). A square
+# variant was tried at one point to get symmetric crop behavior across
+# the card's whole aspect-ratio range (~0.65 mobile to ~1.2 desktop), but
+# it made the desktop/tablet glow both weaker overall and asymmetric in
+# the *other* direction (strong top/bottom, weak sides) — reverted.
+# Sharing this same image with mobile (cropping it into mobile's own
+# tall/narrow box) was also tried, to keep every breakpoint visually
+# consistent by construction — but this shape is a wide, skewed
+# parallelogram, and cropping that into a box much taller than wide only
+# ever shows an intense slice through its saturated middle, never its
+# rounded-rect edges, no matter the crop ratio. Mobile has its own
+# dedicated canvas instead (generate-glow-mobile.py) — same colors/blur/
+# dithering parameters as here, just its own shape sized to fit a narrow
+# card without cropping.
 W, H = 960, 720
 
 BG = np.array([0x0d, 0x0d, 0x10], dtype=np.float64)
