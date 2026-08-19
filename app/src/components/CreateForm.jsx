@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { QrCode, RotateCcw } from 'lucide-react'
 import { storeCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
@@ -35,6 +37,7 @@ export default function CreateForm() {
   const [error, setError] = useState(null)
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [showQr, setShowQr] = useState(false)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -66,6 +69,7 @@ export default function CreateForm() {
     setLink(null)
     setError(null)
     setStatus('idle')
+    setShowQr(false)
   }
 
   if (link) {
@@ -78,9 +82,39 @@ export default function CreateForm() {
             {copied ? 'Copied' : 'Copy'}
           </button>
         </div>
-        <button type="button" className="btn btn-ghost" onClick={handleReset}>
-          Create another
-        </button>
+        <div className="action-row">
+          <button
+            type="button"
+            className="btn btn-secondary btn-icon"
+            onClick={() => setShowQr((v) => !v)}
+          >
+            <QrCode size={18} />
+            {showQr ? 'Hide QR code' : 'Show QR code'}
+          </button>
+          <button type="button" className="btn btn-secondary btn-icon" onClick={handleReset}>
+            <RotateCcw size={18} />
+            Create another
+          </button>
+        </div>
+        {showQr && (
+          <div className="qr-panel">
+            <div className="qr-frame">
+              <QRCodeSVG
+                value={link}
+                size={200}
+                fgColor="#4f46e5"
+                level="H"
+                marginSize={2}
+                imageSettings={{
+                  src: '/favicon.png',
+                  height: 36,
+                  width: 36,
+                  excavate: true,
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
     )
   }

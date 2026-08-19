@@ -38,6 +38,19 @@ export default defineConfig({
   server: {
     port: DEV_PORT,
     strictPort: true,
+    // Browsers block http:// fetches from an https:// page (mixed active
+    // content) — this bites when testing from other devices on the LAN,
+    // since the dev server itself is only reachable there over HTTPS (see
+    // basicSsl() above). Proxying keeps the browser-facing call same-origin
+    // HTTPS; the plain-HTTP hop to the API happens server-side in Vite,
+    // which the browser never sees.
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
   },
   preview: {
     port: DEV_PORT,

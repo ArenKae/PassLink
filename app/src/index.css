@@ -290,6 +290,15 @@ h1 {
   gap: 8px;
 }
 
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.action-row .btn {
+  flex: 1;
+}
+
 .btn {
   border: none;
   border-radius: 10px;
@@ -333,4 +342,36 @@ h1 {
 
 .btn-ghost:hover {
   color: var(--text);
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.qr-panel {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+}
+
+/* Gradient ring via layered backgrounds (padding-box + border-box) rather
+   than an actual border, so the white QR surface stays a clean rect for
+   scanners while the ring reads as a soft frame, not a hard stroke. */
+.qr-frame {
+  display: flex;
+  padding: 14px;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, var(--accent-from), var(--accent-to)) border-box;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent-to) 35%, transparent);
+}
+
+.qr-frame svg {
+  display: block;
+  border-radius: 4px;
 }
