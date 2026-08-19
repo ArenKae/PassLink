@@ -56,16 +56,36 @@ export default function MaskedTextarea({ value, onChange, placeholder, readOnly 
   // scrolls internally — measured against actual content, not line-counting.
   useLayoutEffect(() => {
     const textarea = textareaRef.current
-    if (!textarea) return
-    textarea.style.height = 'auto'
-    // box-sizing: border-box means style.height must include the border,
-    // but scrollHeight measures content+padding only (no border) — without
-    // this, the set height is always a hair shorter than the actual
-    // content, permanently triggering the scrollbar even when empty.
-    const borderWidth = textarea.offsetHeight - textarea.clientHeight
-    const next = Math.min(Math.max(textarea.scrollHeight + borderWidth, MIN_HEIGHT), MAX_HEIGHT)
-    textarea.style.height = `${next}px`
-    updateThumb()
+    const wrapper = textarea?.parentElement
+    if (!textarea || !wrapper) return
+
+    const resize = () => {
+      textarea.style.height = 'auto'
+      // box-sizing: border-box means style.height must include the border,
+      // but scrollHeight measures content+padding only (no border) —
+      // without this, the set height is always a hair shorter than the
+      // actual content, permanently triggering the scrollbar even when
+      // empty.
+      const borderWidth = textarea.offsetHeight - textarea.clientHeight
+      const next = Math.min(Math.max(textarea.scrollHeight + borderWidth, MIN_HEIGHT), MAX_HEIGHT)
+      textarea.style.height = `${next}px`
+      updateThumb()
+    }
+
+    resize()
+
+    // A freshly-installed PWA's very first cold launch can run this before
+    // the wrapper's real rendered width has settled — measured against a
+    // narrower-than-final box, the (empty) placeholder wraps across extra
+    // lines, inflating scrollHeight well past what the actual layout needs
+    // and pinning the field at MAX_HEIGHT. Cached relaunches never hit this
+    // (layout is already stable by the time React runs), which is why it
+    // only ever showed up once. Watching the wrapper's width — not the
+    // textarea's own height, which `resize()` itself changes — re-corrects
+    // once real layout settles, without the observer retriggering itself.
+    const observer = new ResizeObserver(resize)
+    observer.observe(wrapper)
+    return () => observer.disconnect()
   }, [value, updateThumb])
 
   const maskClass = hidden ? (SUPPORTS_TEXT_SECURITY ? 'masked-dots' : 'masked-blur') : ''
