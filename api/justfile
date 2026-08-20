@@ -40,7 +40,7 @@ dev-up: dev-mongo-up dev-run
 # pass the literal string "HOST=127.0.0.1" as the value.
 [group('dev')]
 dev-run HOST="0.0.0.0":
-    .venv/bin/uvicorn main:app --reload --app-dir src --env-file .env --host {{HOST}}
+    .venv/bin/uvicorn main:app --reload --app-dir src --env-file .env --host {{HOST}} --port 9100
 
 # Stop the dev stack.
 [group('dev')]

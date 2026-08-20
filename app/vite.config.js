@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 
-const DEV_PORT = 41823
+const DEV_PORT = 9101
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -46,7 +46,7 @@ export default defineConfig({
     // which the browser never sees.
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:9100',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
