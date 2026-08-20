@@ -2,7 +2,7 @@
 # suffixed -api / -app to avoid collisions between the two sub-projects.
 
 default:
-    just --list
+    just --unsorted --list
 
 # ---------------------------------------
 # --- all (both services, prod) ---
@@ -15,6 +15,39 @@ deploy-all: deploy-api deploy-app
 # Stop both services in prod.
 [group('all')]
 down-all: down-api down-app
+
+# ---------------------------------------------
+# --- app : prod (docker-compose.prod.yml) ---
+# ---------------------------------------------
+
+# Build (if needed) and bring the app up in prod.
+[group('app : prod')]
+deploy-app:
+    just --justfile app/justfile --working-directory app prod-deploy
+
+# Stop the app in prod.
+[group('app : prod')]
+down-app:
+    just --justfile app/justfile --working-directory app prod-down
+
+# --------------------------------------------
+# --- api : prod (docker-compose.prod.yml) ---
+# --------------------------------------------
+
+# Build (if needed) and bring the full stack up.
+[group('api : prod')]
+deploy-api:
+    just --justfile api/justfile --working-directory api prod-deploy
+
+# Stop the prod stack.
+[group('api : prod')]
+down-api:
+    just --justfile api/justfile --working-directory api prod-down
+
+# Interactive mongosh shell on the prod stack.
+[group('api : prod')]
+mongosh-api:
+    just --justfile api/justfile --working-directory api prod-mongosh
 
 # --------------------------------------
 # --- app : dev (Vite dev server) ---
@@ -34,20 +67,6 @@ run-app HOST="0.0.0.0":
 [group('app : dev')]
 clean-app:
     just --justfile app/justfile --working-directory app clean
-
-# ---------------------------------------------
-# --- app : prod (docker-compose.prod.yml) ---
-# ---------------------------------------------
-
-# Build (if needed) and bring the app up in prod.
-[group('app : prod')]
-deploy-app:
-    just --justfile app/justfile --working-directory app prod-deploy
-
-# Stop the app in prod.
-[group('app : prod')]
-down-app:
-    just --justfile app/justfile --working-directory app prod-down
 
 # -------------------------------------------------------------------------
 # --- api : dev (docker-compose.yml, local Mongo + uvicorn with reload) ---
@@ -77,22 +96,3 @@ run-api HOST="0.0.0.0":
 [group('api : dev')]
 stop-api:
     just --justfile api/justfile --working-directory api dev-stop
-
-# --------------------------------------------
-# --- api : prod (docker-compose.prod.yml) ---
-# --------------------------------------------
-
-# Build (if needed) and bring the full stack up.
-[group('api : prod')]
-deploy-api:
-    just --justfile api/justfile --working-directory api prod-deploy
-
-# Stop the prod stack.
-[group('api : prod')]
-down-api:
-    just --justfile api/justfile --working-directory api prod-down
-
-# Interactive mongosh shell on the prod stack.
-[group('api : prod')]
-mongosh-api:
-    just --justfile api/justfile --working-directory api prod-mongosh
