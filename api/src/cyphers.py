@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -7,25 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from crypto import decrypt, encrypt
 from database import get_cyphers_collection
 from limiter import limiter
-from models import Cypher, CypherExpiration, CypherReveal, CypherWrite
+from models import Cypher, CypherReveal, CypherWrite, compute_expiration
 from security import require_api_key
 
 router = APIRouter(prefix="/cyphers", tags=["cyphers"], dependencies=[Depends(require_api_key)])
-
-EXPIRATION_DELTAS: dict[CypherExpiration, timedelta] = {
-    "3m": timedelta(minutes=3),
-    "5m": timedelta(minutes=5),
-    "15m": timedelta(minutes=15),
-    "1h": timedelta(hours=1),
-    "3h": timedelta(hours=3),
-    "1d": timedelta(days=1),
-    "3d": timedelta(days=3),
-    "1w": timedelta(weeks=1),
-}
-
-
-def _compute_expiration(expiration_time: CypherExpiration) -> datetime:
-    return datetime.now(timezone.utc) + EXPIRATION_DELTAS[expiration_time]
 
 
 def _create_cypher(cypher: str, expiration: datetime) -> str:
@@ -53,7 +38,7 @@ def store_cypher(request: Request, response: Response, payload: CypherWrite) -> 
     # slowapi's header injection needs a concrete Response to attach
     # X-RateLimit-*/Retry-After to, since this returns a plain dict — the
     # decorator only checks kwargs for `response`, hence the parameter name.
-    expiration = _compute_expiration(payload.expiration_time)
+    expiration = compute_expiration(payload.expiration_time)
     token = _create_cypher(payload.cypher, expiration)
     return {"token": token, "expiration": expiration}
 

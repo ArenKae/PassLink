@@ -9,6 +9,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 import cyphers
+import files
 from config import settings
 from database import ensure_indexes, ping
 from limiter import limiter
@@ -34,6 +35,7 @@ app.add_middleware(
 )
 
 app.include_router(cyphers.router)
+app.include_router(files.router)
 
 
 @app.get("/", tags=["health"])

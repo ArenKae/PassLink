@@ -21,6 +21,10 @@ def get_cyphers_collection() -> Collection:
     return _db["cyphers"]
 
 
+def get_files_collection() -> Collection:
+    return _db["files"]
+
+
 def ping() -> bool:
     try:
         _client.admin.command("ping")
@@ -49,8 +53,7 @@ def ensure_indexes() -> None:
 
 
 def _create_indexes() -> None:
-    collection = get_cyphers_collection()
-    collection.create_index("uuid", unique=True)
-    collection.create_index("token", unique=True)
-    # expireAfterSeconds=0 on a Date field: Mongo deletes the doc at that timestamp.
-    collection.create_index("expiration", expireAfterSeconds=0)
+    for collection in (get_cyphers_collection(), get_files_collection()):
+        collection.create_index("uuid", unique=True)
+        collection.create_index("token", unique=True)
+        collection.create_index("expiration", expireAfterSeconds=0)
