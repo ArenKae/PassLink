@@ -9,16 +9,15 @@
 </p>
 
 
-
 <p align="center">
-  <img src="https://github.com/ArenKae/ArenKae/blob/main/screens/passlink-create.png" width="270" alt="Create a secret">
-  <img src="https://github.com/ArenKae/ArenKae/blob/main/screens/passlink-qr-code.png" width="270" alt="Share via link or QR code">
-  <img src="https://github.com/ArenKae/ArenKae/blob/main/screens/passlink-reveal.png" width="270" alt="One-time reveal">
+  <img src="app/public/Passlink-mockup-display.png" width="600" alt="Create a secret">
 </p>
+
+
 
 ## What it does
 
-PassLink turns a password, API key, or any short piece of text into a link that can be opened exactly once. Paste a secret, pick how long it should live (3 minutes to 1 week), and get back a link — and a scannable QR code — that self-destructs the moment it's opened, and expires on its own even if it never is.
+PassLink turns a password, API key, short piece of text, or a small file into a link that can be opened exactly once. Paste a secret (or attach a file, up to 10 MiB), pick how long it should live (3 minutes to 1 week), and get back a link — and a scannable QR code — that self-destructs the moment it's opened, and expires on its own even if it never is.
 
 There is no account system and no server-side history: a secret exists as one document in MongoDB, referenced by an unguessable 256-bit token, and it is gone — burned or expired — long before anyone could go looking for it.
 
@@ -61,10 +60,13 @@ Is it necessary ? No. Is it fun to be able to say: "we have double-encryption" ?
 
 **4. Expiry with no cleanup job.** Every secret also carries an expiration timestamp, enforced twice: the API checks it on read, and a MongoDB [TTL index](https://www.mongodb.com/docs/manual/core/index-ttl/) (`expireAfterSeconds: 0` on the `expiration` field) deletes the document in the background regardless of whether anyone ever opened the link. No cron job, no sweep endpoint — the database does it natively.
 
+**5. Files follow the identical path.** A file's name, MIME type, and raw bytes are packed into one buffer and encrypted together, client-side, with the same AES-256-GCM call as a text secret ([`crypto.js`](app/src/lib/crypto.js)) — the API never learns the filename any more than it learns the plaintext. Files go through a separate `/files` endpoint and `files` collection ([`files.py`](api/src/files.py)) instead of reusing `cyphers`, so the two can evolve independently without touching the text path. Since a token alone can't say which collection it belongs to, a file link carries a third URL-fragment segment (`#token.key.file` vs. text's `#token.key`) so the browser knows which endpoint to call and how to interpret the decrypted blob before it ever fetches.
+
 ## Features
 
 - **One-time links** — burned server-side on first read, race-free.
 - **8 expiration presets** — from 3 minutes to 1 week, enforced at the database layer.
+- **File attachments** — one file per link, up to 10 MiB (`MAX_FILE_SIZE_BYTES`), filename and MIME type encrypted alongside the content, same one-time/expiring guarantees as text.
 - **QR code sharing** — every link renders as a branded, high-error-correction QR code ([`QrCode.jsx`](app/src/components/QrCode.jsx)) for scanning across devices with no typing or copy/paste.
 - **Masked by default** — both the input and the generated link render as dot-masked (blurred as a fallback in Firefox) with a show/hide toggle, so a secret being typed or shared on-screen isn't shoulder-surfed by default.
 - **Installable PWA** — offline-capable app shell via `vite-plugin-pwa`, installs to a home screen or desktop like a native app.
@@ -89,7 +91,7 @@ Is it necessary ? No. Is it fun to be able to say: "we have double-encryption" ?
 ## Repository structure
 
 ```text
-api/    FastAPI + MongoDB backend — src/cyphers.py (routes), crypto.py (at-rest encryption), database.py
+api/    FastAPI + MongoDB backend — src/cyphers.py & files.py (routes), crypto.py (at-rest encryption), database.py
 app/    React + Vite frontend — src/lib/crypto.js (client-side encryption), src/components/
 ```
 
@@ -120,7 +122,7 @@ just run-app      # vite dev server
 
 App is live at `https://localhost:9101`. The dev server uses a self-signed certificate — accept the browser warning once; HTTPS is required even locally because `crypto.subtle` only runs in a secure context.
 
-**3. Try it** — paste a secret, pick an expiration, hit *Create link*. Open the link in an incognito tab (or scan the QR code with a phone) to reveal it once; reload the same link and it's gone.
+**3. Try it** — paste a secret (or attach a file), pick an expiration, hit *Create link*. Open the link in an incognito tab (or scan the QR code with a phone) to reveal it once; reload the same link and it's gone.
 
 ## Production deployment
 
