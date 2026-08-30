@@ -8,7 +8,7 @@ import { Eye, EyeOff } from 'lucide-react'
 const SUPPORTS_TEXT_SECURITY =
   typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-text-security', 'disc')
 
-const MIN_HEIGHT = 60
+const MIN_HEIGHT = 52
 const MAX_HEIGHT = 240
 const MIN_THUMB_HEIGHT = 24
 // Keeps the thumb clear of the textarea's rounded corners (border-radius:

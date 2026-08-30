@@ -1,8 +1,13 @@
 const API_URL = import.meta.env.VITE_API_URL
 const API_KEY = import.meta.env.VITE_API_KEY
 
-async function request(path, options) {
-  const response = await fetch(`${API_URL}/cyphers${path}`, {
+// Mirrors the API's MAX_FILE_SIZE_BYTES default (api/src/config.py) — this
+// is a client-side check only, to fail fast before encrypting; the API
+// enforces its own limit independently on the received blob.
+export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024
+
+async function request(resource, path, options) {
+  const response = await fetch(`${API_URL}/${resource}${path}`, {
     headers: { 'Content-Type': 'application/json', 'X-API-Key': API_KEY },
     ...options,
   })
@@ -14,12 +19,23 @@ async function request(path, options) {
 }
 
 export function storeCypher(cypher, expirationTime) {
-  return request('', {
+  return request('cyphers', '', {
     method: 'POST',
     body: JSON.stringify({ cypher, expiration_time: expirationTime }),
   })
 }
 
 export function retrieveCypher(token) {
-  return request(`/${encodeURIComponent(token)}`)
+  return request('cyphers', `/${encodeURIComponent(token)}`)
+}
+
+export function storeFile(blob, expirationTime) {
+  return request('files', '', {
+    method: 'POST',
+    body: JSON.stringify({ blob, expiration_time: expirationTime }),
+  })
+}
+
+export function retrieveFile(token) {
+  return request('files', `/${encodeURIComponent(token)}`)
 }

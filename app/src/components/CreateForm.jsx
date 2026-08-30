@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { QrCode as QrCodeIcon, RotateCcw, Copy, Check } from 'lucide-react'
-import { storeCypher } from '../lib/api'
+import { useRef, useState } from 'react'
+import { QrCode as QrCodeIcon, RotateCcw, Copy, Check, Paperclip, File as FileIcon, X } from 'lucide-react'
+import { storeCypher, storeFile, MAX_FILE_SIZE_BYTES } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
+import { formatFileSize } from '../lib/format'
 import MaskedTextarea from './MaskedTextarea'
 import MaskedInput from './MaskedInput'
 import QrCode from './QrCode'
@@ -32,24 +33,53 @@ function gradientStop(index, total) {
 
 export default function CreateForm() {
   const [cypher, setCypher] = useState('')
+  const [file, setFile] = useState(null)
   const [expirationTime, setExpirationTime] = useState('3m')
   const [status, setStatus] = useState('idle') // idle | loading | error
   const [error, setError] = useState(null)
   const [link, setLink] = useState(null)
   const [copied, setCopied] = useState(false)
   const [showQr, setShowQr] = useState(false)
+  const fileInputRef = useRef(null)
+
+  function handleAttachClick() {
+    fileInputRef.current?.click()
+  }
+
+  function handleFileChange(event) {
+    const selected = event.target.files[0]
+    event.target.value = '' // allows re-selecting the same file later
+    if (!selected) return
+    if (selected.size > MAX_FILE_SIZE_BYTES) {
+      setError(`File too large — max ${formatFileSize(MAX_FILE_SIZE_BYTES)}.`)
+      return
+    }
+    setError(null)
+    setCypher('')
+    setFile(selected)
+  }
+
+  function handleRemoveFile() {
+    setFile(null)
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (!cypher.trim()) return
+    if (!cypher.trim() && !file) return
     setStatus('loading')
     setError(null)
     try {
       const key = await cryptoLib.generateKey()
-      const blob = await cryptoLib.encrypt(cypher, key)
-      const result = await storeCypher(blob, expirationTime)
       const keyB64 = await cryptoLib.exportKey(key)
-      setLink(`${window.location.origin}/#${result.token}.${keyB64}`)
+      if (file) {
+        const blob = await cryptoLib.encryptFile(file, key)
+        const result = await storeFile(blob, expirationTime)
+        setLink(`${window.location.origin}/#${result.token}.${keyB64}.file`)
+      } else {
+        const blob = await cryptoLib.encrypt(cypher, key)
+        const result = await storeCypher(blob, expirationTime)
+        setLink(`${window.location.origin}/#${result.token}.${keyB64}`)
+      }
       setStatus('idle')
     } catch (err) {
       setError(err.message)
@@ -66,6 +96,7 @@ export default function CreateForm() {
 
   function handleReset() {
     setCypher('')
+    setFile(null)
     setLink(null)
     setError(null)
     setStatus('idle')
@@ -127,14 +158,51 @@ export default function CreateForm() {
 
   return (
     <form className="panel panel-create-form" onSubmit={handleSubmit}>
-      <MaskedTextarea
-        placeholder="Paste or type your secret..."
-        value={cypher}
-        onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
+      <input
+        ref={fileInputRef}
+        type="file"
+        hidden
+        onChange={handleFileChange}
       />
-      <p className="char-count">
-        {MAX_LENGTH - cypher.length} characters left
-      </p>
+
+      {file ? (
+        <div className="file-chip">
+          <FileIcon size={20} />
+          <div className="file-chip-info">
+            <span className="file-chip-name">{file.name}</span>
+            <span className="file-chip-size">{formatFileSize(file.size)}</span>
+          </div>
+          <button
+            type="button"
+            className="file-chip-remove"
+            onClick={handleRemoveFile}
+            aria-label="Remove attached file"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="compose-row">
+            <MaskedTextarea
+              placeholder="Write your secret, or attach a file..."
+              value={cypher}
+              onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
+            />
+            <button
+              type="button"
+              className="btn attach-btn"
+              onClick={handleAttachClick}
+              aria-label="Attach a file"
+            >
+              <Paperclip size={19} />
+            </button>
+          </div>
+          <p className="char-count">
+            {MAX_LENGTH - cypher.length} characters left
+          </p>
+        </>
+      )}
 
       <div className="expiration-grid">
         {EXPIRATION_OPTIONS.map((option, index) => {
@@ -156,7 +224,11 @@ export default function CreateForm() {
 
       {error && <p className="error-text">{error}</p>}
 
-      <button type="submit" className="btn btn-primary" disabled={!cypher.trim() || status === 'loading'}>
+      <button
+        type="submit"
+        className="btn btn-primary"
+        disabled={(!cypher.trim() && !file) || status === 'loading'}
+      >
         {status === 'loading' ? 'Creating…' : 'Create link'}
       </button>
     </form>
