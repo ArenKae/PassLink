@@ -185,7 +185,7 @@ export default function CreateForm() {
         <>
           <div className="compose-row">
             <MaskedTextarea
-              placeholder="Write your secret, or attach a file..."
+              placeholder="Paste or type your secret..."
               value={cypher}
               onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
             />
@@ -196,6 +196,7 @@ export default function CreateForm() {
               aria-label="Attach a file"
             >
               <Paperclip size={19} />
+              <span className="attach-btn-label">Attach file (optional)</span>
             </button>
           </div>
           <p className="char-count">

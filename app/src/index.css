@@ -439,6 +439,38 @@ button.attach-btn {
   background: color-mix(in srgb, var(--accent-to) 12%, var(--input-bg));
 }
 
+.attach-btn-label {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .compose-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  button.attach-btn {
+    width: 100%;
+    height: auto;
+    padding: 12px;
+    gap: 8px;
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--input-border);
+    box-shadow: none;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  .attach-btn:hover {
+    background: color-mix(in srgb, var(--accent-to) 6%, transparent);
+  }
+
+  .attach-btn-label {
+    display: inline;
+  }
+}
+
 .file-chip {
   display: flex;
   align-items: center;
