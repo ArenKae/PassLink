@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Download, File as FileIcon } from 'lucide-react'
+import { Download, File as FileIcon, Loader2 } from 'lucide-react'
 import { retrieveFile } from '../lib/api'
 import * as cryptoLib from '../lib/crypto'
 import { formatFileSize } from '../lib/format'
@@ -46,7 +46,10 @@ export default function RevealFile({ token, secretKey }) {
   if (status === 'loading') {
     return (
       <div className="panel panel-reveal-compact">
-        <p className="hint">Revealing file…</p>
+        <div className="reveal-loading">
+          <Loader2 className="spinner" size={18} />
+          <p className="hint">Revealing file…</p>
+        </div>
       </div>
     )
   }

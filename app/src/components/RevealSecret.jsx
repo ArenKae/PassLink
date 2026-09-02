@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Copy, Check } from 'lucide-react'
+import { Copy, Check, Loader2 } from 'lucide-react'
 import { retrieveCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
@@ -48,7 +48,10 @@ export default function RevealSecret({ token, secretKey }) {
   if (status === 'loading') {
     return (
       <div className="panel panel-reveal-compact">
-        <p className="hint">Revealing secret…</p>
+        <div className="reveal-loading">
+          <Loader2 className="spinner" size={18} />
+          <p className="hint">Revealing secret…</p>
+        </div>
       </div>
     )
   }
