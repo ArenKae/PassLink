@@ -17,7 +17,7 @@
 
 ## What it does
 
-PassLink turns a password, API key, short piece of text, or a small file into a link that can be opened exactly once. Paste a secret (or attach a file, up to 10 MiB), pick how long it should live (3 minutes to 1 week), and get back a link — and a scannable QR code — that self-destructs the moment it's opened, and expires on its own even if it never is.
+PassLink turns a password, API key, short piece of text, or a small file into a link that, by default, can be opened exactly once. Paste a secret (or attach a file, up to 10 MiB), pick how long it should live (3 minutes to 1 week), and get back a link — and a scannable QR code — that self-destructs the moment it's opened, and expires on its own even if it never is. Untick *Expire on read* to keep the link readable until it expires instead.
 
 There is no account system and no server-side history: a secret exists as one document in MongoDB, referenced by an unguessable 256-bit token, and it is gone — burned or expired — long before anyone could go looking for it.
 
@@ -56,7 +56,7 @@ sequenceDiagram
 **2. Server-side encryption at rest.** The API wraps that already-encrypted blob in a second layer, [Fernet](https://cryptography.io/en/latest/fernet/) symmetric encryption, before writing it to MongoDB ([`crypto.py`](api/src/crypto.py)). This is a deliberately distinct concern from layer 1: it protects a stolen database dump or a compromised Mongo host, which would otherwise still be sitting on structured, cipher-shaped data. It does *not* protect against a compromised API server — that machine necessarily holds the Fernet key to do its job. The real secrecy guarantee is layer 1: even a fully compromised server never sees the AES key or the plaintext, because that key was never sent to it.
 Is it necessary ? No. Is it fun to be able to say: "we have double-encryption" ? Very.
 
-**3. Burn-on-read, race-free.** Reading a secret is a single atomic `find_one_and_delete` against MongoDB ([`cyphers.py`](api/src/cyphers.py)) — the read *is* the delete. Two simultaneous requests for the same token can't both succeed; the second always gets nothing, closing the obvious TOCTOU (time-of-check to time-of-use) gap of "check if it exists, then delete it."
+**3. Burn-on-read, race-free.** Reading a secret is a single atomic `find_one_and_delete` against MongoDB ([`cyphers.py`](api/src/cyphers.py)) — the read *is* the delete. Two simultaneous requests for the same token can't both succeed; the second always gets nothing, closing the obvious TOCTOU (time-of-check to time-of-use) gap of "check if it exists, then delete it." Links created with *Expire on read* unticked skip the delete — they're read with a plain `find_one` and only disappear when they expire.
 
 **4. Expiry with no cleanup job.** Every secret also carries an expiration timestamp, enforced twice: the API checks it on read, and a MongoDB [TTL index](https://www.mongodb.com/docs/manual/core/index-ttl/) (`expireAfterSeconds: 0` on the `expiration` field) deletes the document in the background regardless of whether anyone ever opened the link. No cron job, no sweep endpoint — the database does it natively.
 
@@ -64,7 +64,7 @@ Is it necessary ? No. Is it fun to be able to say: "we have double-encryption" ?
 
 ## Features
 
-- **One-time links** — burned server-side on first read, race-free.
+- **One-time links** — burned server-side on first read, race-free. On by default; untick *Expire on read* to keep a link readable until it expires.
 - **8 expiration presets** — from 3 minutes to 1 week, enforced at the database layer.
 - **File attachments** — one file per link, up to 10 MiB (`MAX_FILE_SIZE_BYTES`), filename and MIME type encrypted alongside the content, same one-time/expiring guarantees as text.
 - **QR code sharing** — every link renders as a branded, high-error-correction QR code ([`QrCode.jsx`](app/src/components/QrCode.jsx)) for scanning across devices with no typing or copy/paste.

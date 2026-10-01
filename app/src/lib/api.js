@@ -18,10 +18,10 @@ async function request(resource, path, options) {
   return response.json()
 }
 
-export function storeCypher(cypher, expirationTime) {
+export function storeCypher(cypher, expirationTime, expireOnRead) {
   return request('cyphers', '', {
     method: 'POST',
-    body: JSON.stringify({ cypher, expiration_time: expirationTime }),
+    body: JSON.stringify({ cypher, expiration_time: expirationTime, expire_on_read: expireOnRead }),
   })
 }
 
@@ -29,10 +29,10 @@ export function retrieveCypher(token) {
   return request('cyphers', `/${encodeURIComponent(token)}`)
 }
 
-export function storeFile(blob, expirationTime) {
+export function storeFile(blob, expirationTime, expireOnRead) {
   return request('files', '', {
     method: 'POST',
-    body: JSON.stringify({ blob, expiration_time: expirationTime }),
+    body: JSON.stringify({ blob, expiration_time: expirationTime, expire_on_read: expireOnRead }),
   })
 }
 

@@ -537,12 +537,45 @@ button.attach-btn {
   color: var(--text);
 }
 
+.compose-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -6px 0 13px;
+  padding-top: 5px;
+}
+
 .char-count {
-  margin: -6px 0 16px;
-  padding-top: 2px;
+  margin: 0;
   font-size: 12px;
   color: var(--text-muted);
-  text-align: right;
+  white-space: nowrap;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.checkbox-row input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent-to);
+  cursor: pointer;
+}
+
+@media (min-width: 601px) {
+  .create-btn {
+    margin-top: 6px;
+  }
 }
 
 .expiration-grid {

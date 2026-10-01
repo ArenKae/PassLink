@@ -26,20 +26,24 @@ _MAX_BLOB_LENGTH = (
 ) * 4
 
 
-def _create_file(blob: str, expiration: datetime) -> str:
+def _create_file(blob: str, expiration: datetime, expire_on_read: bool) -> str:
     token = secrets.token_urlsafe(32)
     get_files_collection().insert_one({
         "uuid": str(uuid4()),
         "token": token,
         "blob": encrypt(blob),
         "expiration": expiration,
+        "expire_on_read": expire_on_read,
     })
     return token
 
 
-def _pop_file(token: str) -> dict | None:
+def _read_file(token: str) -> dict | None:
+    collection = get_files_collection()
     # Atomic fetch-and-delete: the read is the burn, race-free.
-    doc = get_files_collection().find_one_and_delete({"token": token})
+    doc = collection.find_one_and_delete({"token": token, "expire_on_read": {"$ne": False}})
+    if doc is None:
+        doc = collection.find_one({"token": token, "expire_on_read": False})
     if doc is not None:
         doc["blob"] = decrypt(doc["blob"])
     return doc
@@ -54,14 +58,14 @@ def store_file(request: Request, response: Response, payload: FileWrite) -> dict
     if len(payload.blob) > _MAX_BLOB_LENGTH:
         raise HTTPException(status_code=413, detail="File too large.")
     expiration = compute_expiration(payload.expiration_time)
-    token = _create_file(payload.blob, expiration)
+    token = _create_file(payload.blob, expiration, payload.expire_on_read)
     return {"token": token, "expiration": expiration}
 
 
 @router.get("/{token}", response_model=FileReveal)
 @limiter.limit("20/minute")
 def retrieve_file(request: Request, response: Response, token: str) -> dict:
-    doc = _pop_file(token)
+    doc = _read_file(token)
     if doc is None:
         raise HTTPException(status_code=404, detail="File not found.")
     if doc["expiration"] < datetime.now(timezone.utc):

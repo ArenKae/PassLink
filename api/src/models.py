@@ -26,6 +26,7 @@ def compute_expiration(expiration_time: CypherExpiration) -> datetime:
 class CypherWrite(BaseModel):
     cypher: str = Field(min_length=1)
     expiration_time: CypherExpiration
+    expire_on_read: bool = True
 
 
 class Cypher(BaseModel):
@@ -37,11 +38,13 @@ class CypherReveal(BaseModel):
     token: str
     cypher: str
     expiration: datetime
+    expire_on_read: bool = True
 
 
 class FileWrite(BaseModel):
     blob: str = Field(min_length=1)
     expiration_time: CypherExpiration
+    expire_on_read: bool = True
 
 
 class File(BaseModel):
@@ -53,3 +56,4 @@ class FileReveal(BaseModel):
     token: str
     blob: str
     expiration: datetime
+    expire_on_read: bool = True

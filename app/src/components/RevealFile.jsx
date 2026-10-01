@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { Download, File as FileIcon, Loader2 } from 'lucide-react'
 import { retrieveFile } from '../lib/api'
 import * as cryptoLib from '../lib/crypto'
-import { formatFileSize } from '../lib/format'
+import { formatDateTime, formatFileSize } from '../lib/format'
 
 export default function RevealFile({ token, secretKey }) {
   const [status, setStatus] = useState('loading') // loading | revealed | error
   const [file, setFile] = useState(null) // { filename, mimetype, data }
+  const [validUntil, setValidUntil] = useState(null)
   const fetched = useRef(false)
 
   useEffect(() => {
@@ -19,7 +20,10 @@ export default function RevealFile({ token, secretKey }) {
       return
     }
     retrieveFile(token)
-      .then((result) => cryptoLib.importKey(secretKey).then((key) => cryptoLib.decryptFile(result.blob, key)))
+      .then((result) => {
+        if (!result.expire_on_read) setValidUntil(result.expiration)
+        return cryptoLib.importKey(secretKey).then((key) => cryptoLib.decryptFile(result.blob, key))
+      })
       .then((decrypted) => {
         setFile(decrypted)
         setStatus('revealed')
@@ -64,7 +68,11 @@ export default function RevealFile({ token, secretKey }) {
 
   return (
     <div className="panel panel-reveal">
-      <p className="hint">This link is now dead — the file only existed for this one view.</p>
+      <p className="hint">
+        {validUntil
+          ? `This link stays valid until ${formatDateTime(validUntil)}.`
+          : 'This link is now dead — the file only existed for this one view.'}
+      </p>
       <div className="file-chip">
         <FileIcon size={20} />
         <div className="file-chip-info">

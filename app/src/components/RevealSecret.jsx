@@ -3,11 +3,13 @@ import { Copy, Check, Loader2 } from 'lucide-react'
 import { retrieveCypher } from '../lib/api'
 import { copyToClipboard } from '../lib/clipboard'
 import * as cryptoLib from '../lib/crypto'
+import { formatDateTime } from '../lib/format'
 import MaskedTextarea from './MaskedTextarea'
 
 export default function RevealSecret({ token, secretKey }) {
   const [status, setStatus] = useState('loading') // loading | revealed | error
   const [cypher, setCypher] = useState(null)
+  const [validUntil, setValidUntil] = useState(null)
   const [copied, setCopied] = useState(false)
   const fetched = useRef(false)
 
@@ -24,7 +26,10 @@ export default function RevealSecret({ token, secretKey }) {
       return
     }
     retrieveCypher(token)
-      .then((result) => cryptoLib.importKey(secretKey).then((key) => cryptoLib.decrypt(result.cypher, key)))
+      .then((result) => {
+        if (!result.expire_on_read) setValidUntil(result.expiration)
+        return cryptoLib.importKey(secretKey).then((key) => cryptoLib.decrypt(result.cypher, key))
+      })
       .then((plaintext) => {
         setCypher(plaintext)
         setStatus('revealed')
@@ -66,7 +71,11 @@ export default function RevealSecret({ token, secretKey }) {
 
   return (
     <div className="panel panel-reveal">
-      <p className="hint">This link is now dead — the secret only existed for this one view.</p>
+      <p className="hint">
+        {validUntil
+          ? `This link stays valid until ${formatDateTime(validUntil)}.`
+          : 'This link is now dead — the secret only existed for this one view.'}
+      </p>
       <MaskedTextarea readOnly value={cypher} />
       <button type="button" className="btn btn-primary btn-icon copy-btn" onClick={handleCopy}>
         {copied ? <Check size={18} /> : <Copy size={18} />}

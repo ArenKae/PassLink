@@ -35,6 +35,7 @@ export default function CreateForm() {
   const [cypher, setCypher] = useState('')
   const [file, setFile] = useState(null)
   const [expirationTime, setExpirationTime] = useState('3m')
+  const [expireOnRead, setExpireOnRead] = useState(true)
   const [status, setStatus] = useState('idle') // idle | loading | error
   const [error, setError] = useState(null)
   const [link, setLink] = useState(null)
@@ -73,11 +74,11 @@ export default function CreateForm() {
       const keyB64 = await cryptoLib.exportKey(key)
       if (file) {
         const blob = await cryptoLib.encryptFile(file, key)
-        const result = await storeFile(blob, expirationTime)
+        const result = await storeFile(blob, expirationTime, expireOnRead)
         setLink(`${window.location.origin}/#${result.token}.${keyB64}.file`)
       } else {
         const blob = await cryptoLib.encrypt(cypher, key)
-        const result = await storeCypher(blob, expirationTime)
+        const result = await storeCypher(blob, expirationTime, expireOnRead)
         setLink(`${window.location.origin}/#${result.token}.${keyB64}`)
       }
       setStatus('idle')
@@ -113,7 +114,9 @@ export default function CreateForm() {
       // height keeps the card constant between those two, so only the
       // QR-revealed state (which genuinely needs the room) is taller.
       <div className={`panel${showQr ? '' : ' panel-link-ready'}`}>
-        <p className="hint">Your link is ready — it works once.</p>
+        <p className="hint">
+          {expireOnRead ? 'Your link is ready — it works once.' : 'Your link is ready — it works until it expires.'}
+        </p>
         <div className="link-row">
           <MaskedInput value={link} />
         </div>
@@ -182,28 +185,39 @@ export default function CreateForm() {
           </button>
         </div>
       ) : (
-        <>
-          <div className="compose-row">
-            <MaskedTextarea
-              placeholder="Paste or type your secret..."
-              value={cypher}
-              onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
-            />
-            <button
-              type="button"
-              className="btn attach-btn"
-              onClick={handleAttachClick}
-              aria-label="Attach a file"
-            >
-              <Paperclip size={19} />
-              <span className="attach-btn-label">Attach file (optional)</span>
-            </button>
-          </div>
+        <div className="compose-row">
+          <MaskedTextarea
+            placeholder="Paste or type your secret..."
+            value={cypher}
+            onChange={(event) => setCypher(event.target.value.slice(0, MAX_LENGTH))}
+          />
+          <button
+            type="button"
+            className="btn attach-btn"
+            onClick={handleAttachClick}
+            aria-label="Attach a file"
+          >
+            <Paperclip size={19} />
+            <span className="attach-btn-label">Attach file (optional)</span>
+          </button>
+        </div>
+      )}
+
+      <div className="compose-meta">
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={expireOnRead}
+            onChange={(event) => setExpireOnRead(event.target.checked)}
+          />
+          Expire on read
+        </label>
+        {!file && (
           <p className="char-count">
             {MAX_LENGTH - cypher.length} characters left
           </p>
-        </>
-      )}
+        )}
+      </div>
 
       <div className="expiration-grid">
         {EXPIRATION_OPTIONS.map((option, index) => {
@@ -227,7 +241,7 @@ export default function CreateForm() {
 
       <button
         type="submit"
-        className="btn btn-primary"
+        className="btn btn-primary create-btn"
         disabled={(!cypher.trim() && !file) || status === 'loading'}
       >
         {status === 'loading' ? 'Creating…' : 'Create link'}
