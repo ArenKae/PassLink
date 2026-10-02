@@ -20,11 +20,6 @@ function buildQrCode(value, size) {
       crossOrigin: 'anonymous',
       margin: 0,
       imageSize: 0.35,
-      // The logo PNG is a circular opaque badge on a transparent square
-      // canvas — hiding background dots would carve a square hole
-      // regardless of the image's real shape. Leaving dots drawn and
-      // letting the image's own alpha cover them makes the dots hug the
-      // circle instead.
       hideBackgroundDots: false,
     },
   })
