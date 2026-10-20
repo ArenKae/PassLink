@@ -5,7 +5,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from config import settings
-from crypto import decrypt, encrypt
+from crypto import decrypt, decrypt_from_bytes, encrypt_to_bytes
 from database import get_files_collection
 from limiter import limiter
 from models import File, FileReveal, FileWrite, compute_expiration
@@ -25,13 +25,21 @@ _MAX_BLOB_LENGTH = (
     (settings.max_file_size_bytes + _AES_GCM_OVERHEAD_BYTES + _PACKED_HEADER_MARGIN_BYTES + 2) // 3
 ) * 4
 
+_FERNET_OVERHEAD_BYTES = 73
+_MONGO_MAX_BLOB_BYTES = 16 * 1024 * 1024 - 1024
+if _MAX_BLOB_LENGTH + _FERNET_OVERHEAD_BYTES > _MONGO_MAX_BLOB_BYTES:
+    raise RuntimeError(
+        f"MAX_FILE_SIZE_BYTES={settings.max_file_size_bytes} can't fit in a MongoDB document (16 MiB) "
+        "once base64-encoded and encrypted — lower it."
+    )
+
 
 def _create_file(blob: str, expiration: datetime, expire_on_read: bool) -> str:
     token = secrets.token_urlsafe(32)
     get_files_collection().insert_one({
         "uuid": str(uuid4()),
         "token": token,
-        "blob": encrypt(blob),
+        "blob": encrypt_to_bytes(blob),
         "expiration": expiration,
         "expire_on_read": expire_on_read,
     })
@@ -45,7 +53,8 @@ def _read_file(token: str) -> dict | None:
     if doc is None:
         doc = collection.find_one({"token": token, "expire_on_read": False})
     if doc is not None:
-        doc["blob"] = decrypt(doc["blob"])
+        blob = doc["blob"]
+        doc["blob"] = decrypt(blob) if isinstance(blob, str) else decrypt_from_bytes(blob)
     return doc
 
 
