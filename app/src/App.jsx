@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import CardGlow from './components/CardGlow'
 import CreateForm from './components/CreateForm'
 import RevealSecret from './components/RevealSecret'
 import RevealFile from './components/RevealFile'
@@ -19,7 +20,7 @@ function App() {
 
   return (
     <div className={`card-wrap${reveal ? ' card-wrap-reveal' : ''}`}>
-      <div className="card-glow" />
+      <CardGlow />
       <main className="card">
         <img className="logo" src="/favicon.png" alt="" width="64" height="64" />
         <h1>PassLink</h1>

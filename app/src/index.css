@@ -128,6 +128,24 @@ body {
   pointer-events: none;
 }
 
+.card-glow-placeholder {
+  background-image: url('data:image/webp;base64,UklGRpACAABXRUJQVlA4TIMCAAAvJ0AHAAEFbSQpOaZ//4IPNET0fwLgGq9nArxRpKHIf4M0BID/emPoAdcBm0aSHFW4MA6ADS1/Ynf/GNg0kuQ4WxAOwoXe/X9o2ca2bWMV8HAic0N/whfqvxIlKKH/E8CCnyyuhxB+dzFfrhcAddQlLWIH0AUAelhSXAD01a5YPa4DfMgtCQARxB8AA/wGHUmSHEmSWvYA6v7/2N1NP1xNLe2wbRvBofPo/hP3JLmNJEmSaJkzwDxHf02P3fSYgD984zeQnrA3kQmYIO1/6GwYvYPaa7XOpmPEkoBAGCl73rm003pDar0+H6uvs6uTSSwFAZVhncvP/Xv5TG/A+Xyuj98+dHxAFQkpSwlNV9Z+5MMXeM9yznxsH3qpu5UUEZHTjKje1Lzr51vtsEdkcrpedWgXsQQkVgXSVCRfOrbhPWHC03Fyu5NgBDEgiI11uu1+VjzDvDmaTqu7rREjRgAARbvH/SQ20xNha7fYkTdVdBICgUApzHvt2tb/O+wBG55rqjVEIeTfTkL0DnSZ9wTsyt9Ii6geSggURFRFO6I7l0eaXPNYa6JUAIFAlJMi7R5v3G32ZCZ7FmrSeRASCAROQnl7mbW5nfQEq7HHnKSsIICQQJTCOoetK6IHsuO/K4mTKBISCEQpIYd22LZ24gFTd+3xHgL4h0BQSq1X62zmOglPK2peXXU2O5UZzWJixMaIdaydk11BT2y1Hazu14l7E2AwmgEYw31tr3kx4Smxsfyoy/0wx2xgxjDGwOr22vnS51qPPUG5t1/6kZ+593bMBjvGDLMxW+bM5/a1vjvzxiNAzjmrWyJBCAQoTMZ9fuW2gTeOZILw3wIwtprwZsJDht9AAA==');
+}
+
+.card-glow-pending {
+  opacity: 0;
+}
+
+.card-glow-fading {
+  transition: opacity 350ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-glow-fading {
+    transition-duration: 0.01ms;
+  }
+}
+
 /* Mobile: cropping glow.webp (desktop/tablet's image) into mobile's
    tall/narrow box was tried first, for the same "identical source keeps
    every size looking like one family" reasoning as tablet sharing
@@ -161,6 +179,10 @@ body {
     width: calc(100% + 280px);
     aspect-ratio: 542 / 937;
     background-image: url('/glow-mobile.webp');
+  }
+
+  .card-glow-placeholder {
+    background-image: url('data:image/webp;base64,UklGRsICAABXRUJQVlA4TLUCAAAvGQALAAEFbSQpOXie9S/4yUJE/yfAPgegaezlp0A57QUBKqSZXcwuA4WMJEmFMAgDcB/A+aNdDoFNG0mSo4bQECbc/yY6w2wk5wpwAPscjOt/Eh4EGPkfGDkBtFKQLgHRpIEC0EwHBEDGQAXQq+FQgGOjQo/r8Ak6jiRJkiTR6Gbn/4/tzbQ9oma5oRm2bRuGyv4/eTWEsI0EOfIcgfLH2t/EBPzyhz9gAsAIYP+HVChcDdgM7DdUJKdFCBho246B4bNW6xyOSl0yBsZmj3jvYp9a6eSbL46rs9A0NvP+/8f29trs07C+OF/ffM3pSx6LtbznvebR4z1jPiT39fnufXWn6iiZxhh7rx6evYfxAYiqc1LXQmxlBLvZy9NYuZg1m8ExXVUwZRbqgl6tZ2MXGN7GWp1xJDECcilpr3i4MuzZZqNSKcSQRLl84A12gZnnedOTOmVCjCT52ql5M94NZrYHuk6uhhGjrl1da43H2GVmNjZGpxxQjMrk8ul4Y1tcYBvbxkEXCohR5eqrBmPaxcxsM49KutAMYqpOHyf2bLiz4W0gV6OWbBC6utNn2IzRf5hhLxuUs9KCsqkoV6fYjOE+22bPilyOgBipfbkUNr3bzIvfNkZ1xwUNaaiufVS2jbwLeJt5A8fxJQSmJpcvJcbD1bDZPG84vrocAGlZx9fuMHjaBWtma2S6I5UwgkpOJ/bejV2YfWNmplO6UIiBqhzhZd7mAjZtRh5XVUKzIMp1Be9dsxvMeG2bVMrS0sio66BPbLwPtVr1aouRYy2x1FLX0/txr/fmRhqmZ3v01jJzsIjW+eoee3vrt9wQy7wf/TVPltkissjJ+XrCb04+gLf2zI973BuN7Vqrp9TXWWO6s98noPtOX32UABhmm2eb0vQ7kggIAsAGk6DfAUC4MxD+eAEA');
   }
 }
 
